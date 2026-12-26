@@ -11,7 +11,7 @@ const assert=require('node:assert/strict');
     if(r.url().endsWith('/chat/completions'))calls++;
     if(r.url().endsWith('/order.json'))reads++;
    });
-   await p.goto('http://127.0.0.1:'+port);
+   await p.goto('http://127.0.0.1:'+port+(port===4310?'/demo.html':'/'));
    const initial=reads;
    async function query(q){
     await p.fill('#query',q);

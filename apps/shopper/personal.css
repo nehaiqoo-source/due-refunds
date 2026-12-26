@@ -14,3 +14,9 @@ input[type=checkbox]{flex:none;width:19px;height:19px;accent-color:var(--gold);m
 #rows b{margin-left:auto;color:var(--accent);white-space:nowrap}
 #rows span{min-width:0;white-space:pre-line}
 [hidden]{display:none!important}
+
+.explore{color:var(--gold);border:1px solid #efd4a150;border-radius:24px;padding:10px 18px;font-size:14px;font-weight:550;background:#efd4a109}
+.explore:hover{background:#efd4a11f}
+.local-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.local-tools #wipe{padding:10px 0;margin:0}
+@media(max-width:480px){.local-tools small{font-size:10px;letter-spacing:1px}.explore{padding:9px 14px}}

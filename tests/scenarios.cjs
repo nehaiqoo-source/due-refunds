@@ -22,7 +22,7 @@ const assert=require('node:assert/strict');
       {id:'unavailable',order:'R-110',label:'Payment not verified',failClosed:true}
     ];
     for(const c of cases){
-      await p.goto('http://127.0.0.1:4310/');
+      await p.goto('http://127.0.0.1:4310/demo.html');
       await p.selectOption('#scenario',c.id);
       assert.equal(await p.textContent('.order .ref'),'Order '+c.order);
       assert.match(await p.textContent('#assistant-copy'),new RegExp(c.order));
@@ -33,7 +33,7 @@ const assert=require('node:assert/strict');
       assert.equal(requests.length,0);
     }
     for(const c of cases){
-      await p.goto('http://127.0.0.1:4310/');
+      await p.goto('http://127.0.0.1:4310/demo.html');
       await p.selectOption('#scenario',c.id);
       assert.equal(await p.textContent('.order .ref'),'Order '+c.order);
       requests=[];

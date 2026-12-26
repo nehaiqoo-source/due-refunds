@@ -8,6 +8,8 @@ const assert=require('node:assert/strict');
     p.on('pageerror',e=>errors.push(e.message));
     const url=process.argv.includes('--live')?'https://due-refund-check.vercel.app':'http://127.0.0.1:4310';
     await p.goto(url);
+    await p.click('header .explore');
+    await p.getByText('Demo mode',{exact:true}).waitFor();
     await p.click('#inbox summary');
     await p.click('#example');
     await p.click('#extract');

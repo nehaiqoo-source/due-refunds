@@ -8,7 +8,7 @@ const assert=require('node:assert/strict');
   p.setDefaultTimeout(live?25000:6000);
   const click=(page,name)=>page.getByRole('button',{name,exact:true}).click();
   async function check(){
-    await p.goto(live?'https://due-refund-check.vercel.app/':'http://127.0.0.1:4310/');
+    await p.goto(live?'https://due-refund-check.vercel.app/demo.html':'http://127.0.0.1:4310/demo.html');
     await click(p,'Allow lookup');await click(p,'Allow payment lookup');
     await clickReady();
   }

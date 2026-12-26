@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
   let contacts=0;
   p.on('request',r=>{if(r.url().startsWith('http://127.0.0.1:4312/'))contacts++});
   const start=async()=>{
-    await p.goto('http://127.0.0.1:4310/');
+    await p.goto('http://127.0.0.1:4310/demo.html');
     await p.click('#allow');
     await p.getByText('Allow payment lookup').waitFor({timeout:6000});
   };

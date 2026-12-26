@@ -6,7 +6,7 @@ const fs=require('node:fs');
   try{
     const p=await b.newPage({viewport:{width:390,height:844}});
     p.setDefaultTimeout(30000);
-    await p.goto(process.argv.includes('--live')?'https://due-refund-check.vercel.app':'http://127.0.0.1:4310');
+    await p.goto(process.argv.includes('--live')?'https://due-refund-check.vercel.app/demo.html':'http://127.0.0.1:4310/demo.html');
     await p.click('#custom summary');
     for(const [n,text] of [['0','₹1,500 missing'],['1500','₹1,500 pending'],['1501','Check the amounts']]){
       await p.fill('[name=pending]',n);

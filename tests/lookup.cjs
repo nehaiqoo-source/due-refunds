@@ -8,7 +8,7 @@ const assert=require('node:assert/strict');
  p.on('console',m=>console.log(m.text()));
  p.on('pageerror',console.error);
  p.on('request',r=>{if(r.url().startsWith('http://127.0.0.1:4311/')) requests++});
- await p.goto('http://127.0.0.1:4310/');
+ await p.goto('http://127.0.0.1:4310/demo.html');
  await p.click('#deny');
  assert.equal(requests,0);
  for(const expected of ['₹4,999 promised','₹3,000 promised','Unable to verify the promise']){

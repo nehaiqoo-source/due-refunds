@@ -4,11 +4,11 @@ Juniper Supply says it refunded ₹4,999. Only ₹3,499 reached the card. Where�
 
 DUE checks both records with your permission. You can ask Juniper to trace the missing amount, then check Ledger Bay again to see whether the rest arrived. The demo uses fictional orders and credits.
 
-Live demo: [Refund tracker](https://due-refund-check.vercel.app) · [Juniper Supply](https://due-juniper-shop.vercel.app) · [Ledger Bay](https://due-ledger-bay.vercel.app).
+[Check my refund](https://due-refund-check.vercel.app/) · [Explore demo](https://due-refund-check.vercel.app/demo.html) · [Juniper Supply](https://due-juniper-shop.vercel.app) · [Ledger Bay](https://due-ledger-bay.vercel.app).
 
 ## Check your own refund
 
-Choose [Check my refund](https://due-refund-check.vercel.app/personal.html) to compare a refund message with an INR statement. Paste the message or choose a .txt or .eml file. Review the merchant, refund reference, amount and due date. You can enter these yourself.
+Choose [Check my refund](https://due-refund-check.vercel.app/) to compare a refund message with an INR statement. Paste the message or choose a .txt or .eml file. Review the merchant, refund reference, amount and due date. You can enter these yourself.
 
 Choose a CSV with Date, Description and Credit columns, or a text PDF with a separate credit column or amounts marked CR. Use one account at a time. The reader accepts up to 10 MB, 60 PDF pages and 2,000 detected credits. Scans and password-protected PDFs won’t work.
 
@@ -30,7 +30,7 @@ All records are fictional. Use sample questions only. DUE never connects to your
 
 Keep all three sites in the same browser profile and allow popups. Locally, support cases are stored in a session-scoped SQLite database. Juniper stores hosted cases in Neon PostgreSQL. Configure DATABASE_URL on the store project. The owner session stays in the browser. Select **Copy review link** on the support desk to let a second browser read one ticket and mark it under review. Anyone with the link has this access until you reset the case. Ledger credits remain browser-specific.
 
-1. Open the refund tracker and choose a sample case. Approve the store lookup, then the payment lookup.
+1. Select **Explore demo** at the top right and choose a sample case. Approve the store lookup, then the payment lookup.
    Watch the amounts appear under Juniper Supply and Ledger Bay. If the browser can’t verify a network receipt, DUE labels the direct lookup. Open **Activity** to see what you approved and which records came back.
 2. Download the JSON report to check the math later. It can’t verify who issued the records. For the overdue partial case, select **Verify my case**. Check the amounts, edit the message if needed, and confirm the request on Juniper Supply.
 3. Open the support desk and mark the case under review. The ₹1,500 is still missing.
