@@ -13,7 +13,7 @@ export function promiseDetails(text){
 const datePattern=/\b(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/. ](?:\d{1,2}|[A-Za-z]{3,9})[-/. ]\d{2,4})\b/;
 const blocked=/\b(?:pending|reversed|reversal|failed|declined|cancelled|processing|USD|EUR|GBP)\b/i;
 const key=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
-function dayValue(raw=''){
+export function dayValue(raw=''){
   const match=raw.match(/^(\d{1,4})[ ./-](\d{1,2}|[a-z]+)[ ./-](\d{2,4})$/i);
   if(!match)return null;
   let [,d,m,y]=match;

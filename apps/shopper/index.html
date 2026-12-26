@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; img-src data:">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DUE. | Check my refund</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="/shared/theme.css"><link rel="stylesheet" href="/due.css?v=5"><link rel="stylesheet" href="/personal.css?v=4">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/shared/theme.css"><link rel="stylesheet" href="/due.css?v=5"><link rel="stylesheet" href="/personal.css?v=5">
 </head>
 <body>
 <header><a class="logo" href="/">DUE.</a><a class="explore" href="/demo.html">Explore demo</a></header>
@@ -50,7 +50,39 @@
 <section id="report" hidden>
 <small>YOUR REVIEW</small><h2 id="balance"></h2><p id="summaryText"></p>
 <p>This compares the figures you selected. A gap can mean a pending credit or a missing statement entry. DUE can’t verify the bank’s records.</p>
-<div id="letter"><label>Message to the store<textarea id="draft" rows="6" spellcheck="false"></textarea></label><button id="copy">Copy message</button></div>
+<div id="letter" hidden>
+<button id="prepare" aria-expanded="false" aria-controls="recovery">Prepare complaint</button>
+<div id="recovery" hidden>
+<small>FOR MERCHANT SUPPORT</small>
+<h2>Refund Recovery Kit</h2>
+<p>Choose what to share. DUE won’t send anything. The support PDF summarises your entries and leaves out original files, bank descriptions and unrelated payments.</p>
+<h3>1. Choose the details</h3>
+<label class="confirm" id="purchaseChoice"><input type="checkbox" id="purchaseInfo">Include purchase details from my bill</label>
+<label class="confirm"><input type="checkbox" id="names">Include merchant and applicable seller names</label>
+<label class="confirm"><input type="checkbox" id="ids">Include the last four characters of the refund and applicable invoice IDs</label>
+<p>Check that the names belong to the store. Some names and IDs are omitted if they contain unexpected characters.</p>
+<h3>2. Choose a message</h3>
+<label for="format">Support channel</label>
+<select id="format"><option value="detailed">Email or support ticket</option><option value="chat">Short chat message</option><option value="follow">Follow-up message</option></select>
+<label id="ticketBox" hidden>Ticket ID (optional, only the last four characters appear in the follow-up)<input id="ticket" maxlength="80" autocomplete="off" spellcheck="false"></label>
+<textarea id="draft" aria-label="Message preview" rows="9" readonly spellcheck="false"></textarea>
+<h3>3. Review the attachment</h3>
+<p>The PDF always includes the detailed letter. Copying uses the message you chose above.</p>
+<div id="preview" tabindex="0" aria-label="PDF contents"></div>
+<label class="confirm"><input type="checkbox" id="consentKit">I checked the details and want to use this version.</label>
+<button id="copy" disabled>Copy message</button><button id="kitPdf" disabled>Download support PDF</button>
+<p role="status" id="kitStatus"></p>
+<h3>4. Submit through the merchant</h3>
+<ol class="guide">
+<li>Open the merchant’s official app or website. Find the affected order and open Help or Support.</li>
+<li>Choose the refund issue. Paste your message and check the amounts. Add the full order ID in the merchant’s own field if needed.</li>
+<li>Attach <b>DUE-refund-support.pdf</b> if uploads are available. This summary is based on your entries. If support asks for proof, share only a redacted refund confirmation or the relevant transaction. Hide account numbers, balances and other payments. Never share passwords or OTPs.</li>
+<li>Submit the request and save the ticket ID privately. Choose the follow-up message here if you need an update.</li>
+</ol>
+<p>Clear my data removes this kit and ticket ID from the page. Downloads and clipboard contents stay on your device.</p>
+</div></div>
+<h3>Personal records</h3>
+<p>These files can contain full references. Keep them for yourself.</p>
 <button id="pdfReport">Download PDF report</button><button id="download" class="quiet">Download JSON</button>
 <p id="saved" role="status"></p>
 <p>Reports include your refund details, optional invoice details and selected credit dates and amounts. Keep it private. Clearing this tab won’t delete downloaded files.</p>
@@ -65,4 +97,4 @@
 <button type="button" id="unlock">Unlock PDF</button>
 <button type="button" id="dismiss" class="quiet">Cancel</button>
 </dialog>
-<script src="/mime/csv.js"></script><script type="module" src="/personal.js?v=4"></script></body></html>
+<script src="/mime/csv.js"></script><script type="module" src="/personal.js?v=5"></script></body></html>

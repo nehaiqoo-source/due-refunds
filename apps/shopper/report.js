@@ -15,7 +15,7 @@ export async function makeReport(data){
     page=pdf.addPage([595,842]);
     page.drawRectangle({x:0,y:752,width:595,height:90,color:ink});
     text('DUE.',42,55,26,bold,gold);
-    text('REFUND REVIEW',150,51,11,bold,gold);
+    text(data.timeline?'REFUND SUPPORT':'REFUND REVIEW',150,51,11,bold,gold);
     text(data.reviewedOn,476,51,12,regular,gold);
     y=124;
     text('Based on entries you selected. This report cannot confirm a bank payment.',42,793,10,regular,gray);
@@ -28,6 +28,7 @@ export async function makeReport(data){
     y+=22;
   }
   async function row(label,value){
+    const x=label?169:42,width=label?380:505;
     text(label,42,y,11,regular,gray);
     if(!/^[ -~]+$/.test(value)){
       const canvas=document.createElement('canvas');
@@ -35,10 +36,10 @@ export async function makeReport(data){
       const ctx=canvas.getContext('2d');
       ctx.font='bold 34px sans-serif';ctx.fillText(value,0,42,1152);
       const image=await pdf.embedPng(canvas.toDataURL());
-      page.drawImage(image,{x:169,y:842-y-6,width:384,height:20});
+      page.drawImage(image,{x,y:842-y-6,width,height:20});
     }else{
-      const size=Math.min(12,380/bold.widthOfTextAtSize(value,1));
-      text(value,169,y,size,bold);
+      const size=Math.min(12,width/bold.widthOfTextAtSize(value,1));
+      text(value,x,y,size,label?bold:regular);
     }
     y+=26;
   }
@@ -55,8 +56,8 @@ export async function makeReport(data){
   if(data.invoice){
     y+=14;
     heading('PURCHASE  /  FOR CONTEXT ONLY');
-    await row('Seller',data.invoice.seller||'Not provided');
-    await row('Bill or order',data.invoice.number||'Not provided');
+    await row('Seller',data.invoice.seller||(data.timeline?'Withheld':'Not provided'));
+    await row('Bill or order',data.invoice.number||(data.timeline?'Withheld':'Not provided'));
     await row('Purchase total',data.invoice.paidPaise?amount(data.invoice.paidPaise):'Not provided');
   }
   function credits(){
@@ -74,6 +75,38 @@ export async function makeReport(data){
     text((entry.page?'Page '+entry.page+' / line ':'Row ')+entry.line,229,y);
     text(amount(entry.amountPaise),401,y,11,bold);
     y+=22;
+  }
+  if(data.timeline){
+    start();
+    heading('LETTER TO MERCHANT SUPPORT');
+    for(const paragraph of data.messages.detailed.split('\n')){
+      let line='';
+      for(const word of paragraph.split(' ')){
+        const next=line?line+' '+word:word;
+        if(regular.widthOfTextAtSize(next.replace(/[^ -~]/g,'M'),12)>485){
+          await row('',line);
+          line=word;
+        }else line=next;
+      }
+      if(line)await row('',line);
+      else y+=8;
+    }
+    y+=16;
+    function timelineHeader(){
+      heading('REFUND TIMELINE');
+      text('Date',42,y,10,bold,gray);
+      text('Event',174,y,10,bold,gray);
+      text('Details',325,y,10,bold,gray);
+      y+=23;
+    }
+    timelineHeader();
+    for(const item of data.timeline){
+      if(y>746){start();timelineHeader()}
+      text(item.date,42,y);
+      text(item.event,174,y);
+      text(item.detail,325,y,10,bold);
+      y+=22;
+    }
   }
   return pdf.save();
 }

@@ -36,3 +36,12 @@ input[type=checkbox]{flex:none;width:19px;height:19px;accent-color:var(--gold);m
 #pdfAccess h2{margin-top:12px}
 #pdfAccess [role=alert]{color:#ffb699}
 #unlock{background:linear-gradient(155deg,#fff2d7,#dfb877)}
+#recovery{padding:28px 0 16px;margin:20px 0;border-block:1px solid var(--line);scroll-margin:18px}
+#recovery h2{margin-top:8px}
+#report h3{margin:26px 0 14px;font-size:19px;letter-spacing:-.03em}
+#format{display:block;width:100%;padding:14px;font:inherit;border-radius:10px;border:1px solid var(--line);background:#101010;color:var(--paper);margin:8px 0 16px}
+#preview{padding:16px 18px;background:#0c0c0c;max-height:320px;overflow:auto;border-radius:12px;border:1px solid var(--line);white-space:pre-wrap;font-size:14px;line-height:1.7;font-variant-numeric:tabular-nums}
+#recovery button:disabled{cursor:not-allowed}
+#kitStatus,.guide li::marker{color:var(--gold)}
+.guide{padding-left:22px;color:var(--muted)}
+.guide li{padding:5px 0 7px 6px}

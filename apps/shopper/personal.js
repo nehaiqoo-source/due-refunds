@@ -1,3 +1,4 @@
+import {setupRecovery} from './recovery.js';
 import {UnlockCancelled} from './pdf-access.js';
 import {scan,invoiceFields} from './documents.js';
 import {extract} from './extract.js';
@@ -7,6 +8,7 @@ const $=id=>document.getElementById(id);
 const val=id=>$(id).value.trim();
 const money=n=>'₹'+(n/100).toLocaleString('en-IN',{maximumFractionDigits:2});
 const fields=['merchant','reference','amount','deadline'];
+const setKit=setupRecovery();
 let credits=[],report,mailSeq=0,bankSeq=0;
 let mailJob,billJob,bankJob;
 const billKeys=['seller','number','paid'];
@@ -20,6 +22,7 @@ function progress(){
   });
 }
 function invalidate(){
+  setKit(null);
   report=null;progress();
   $('report').hidden=true;
   $('confirmed').checked=false;
@@ -136,19 +139,15 @@ $('calculate').onclick=()=>{
   $('report').hidden=false;
   $('balance').textContent=status;
   $('summaryText').textContent=merchant+' · '+money(promised)+' promised · '+money(received)+' selected'+(gap<0?'\nThe selected credits exceed the promise. Check for duplicates or unrelated payments.':'');
-  $('letter').hidden=gap<=0;
+
   $('pdfReport').hidden=$('download').hidden=gap<0;
-  $('draft').value=gap>0?'Hello '+merchant+',\n\nI’m checking a '+money(promised)+' refund'+(reference?' (reference '+reference+')':'')+(due?' due on '+due:'')+'. I could match '+money(received)+' in my statement. Could you confirm the status of the remaining '+money(gap)+' and share the payment reference?\n\nThank you.':'';
   report=gap<0?null:{source:'User-selected statement entries. Not verified by a bank.',invoice:invoiceData(),currency:'INR',reviewedOn:today,merchant,reference,due,promisedPaise:promised,selectedPaise:received,unmatchedPaise:gap,credits:selected.map(({date,amount,line,page})=>({date,amountPaise:amount,line,page}))};
   progress();
+  setKit(report);
   if(report?.invoice?.paidPaise&&report.invoice.paidPaise!==promised){
     $('summaryText').textContent+='\nThe purchase total was '+money(report.invoice.paidPaise)+'. We used the promised refund for this comparison.';
   }
   $('report').scrollIntoView();
-};
-$('copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText($('draft').value);$('saved').textContent='Message copied.'}
-  catch{$('draft').select();$('saved').textContent='Copy the selected text using your device’s copy command.'}
 };
 $('download').onclick=()=>{
   if(!report)return;
@@ -212,7 +211,7 @@ $('pdfReport').onclick=async()=>{
   if(!data)return;
   $('pdfReport').disabled=true;
   try{
-    const {makeReport}=await import('./report.js');
+    const {makeReport}=await import('./report.js?v=2');
     const bytes=await makeReport(data);
     if(data!==report)return;
     const link=document.createElement('a');

@@ -20,7 +20,15 @@ DUE ranks credits by reference, merchant, amount and proximity to the due date. 
 
 The tests in `tests/bank-layouts.test.mjs` use synthetic rows and PDF column positions inspired by SBI, HDFC, ICICI and Axis layouts. We haven’t verified them against actual exports from these banks. Formats vary. Check each credit against the original statement. Select only settled credits for this refund, or explicitly confirm that you found none. A gap tells you how much you couldn’t match. A pending payment, an incomplete date range or a misread row can also explain a gap.
 
-The files stay in the browser. You can download a PDF report or JSON summary or copy an editable message to the store. DUE won’t send it. The personal summary is separate from the demo network’s evidence report. **Clear my data** resets the page. It doesn’t delete downloads or clear your clipboard.
+Your files stay in the browser. Personal PDF and JSON reports can contain full references. Keep them for your own records. **Clear my data** resets the page. It doesn’t delete downloads or clear your clipboard.
+
+## Contact merchant support
+
+If part of your refund is still unmatched, choose **Prepare complaint**. The Refund Recovery Kit offers a short chat message, a detailed complaint and a follow-up. Review the figures and choose whether to include purchase details, merchant names or the last four characters of eligible IDs. The optional ticket ID appears only as a suffix in the follow-up.
+
+After checking the preview, copy the message and paste it into the merchant’s official support form. You can edit it there. If the form accepts attachments, add **DUE-refund-support.pdf**. It includes the detailed letter, the refund calculation, selected statement dates and amounts, source rows or pages and a timeline. It leaves out account information from the statement, transaction descriptions, original documents and unrelated payments.
+
+DUE doesn’t submit complaints. The PDF summarises what you selected. If the merchant requests original proof, share only the relevant redacted confirmation or credit. Save your support ticket ID privately.
 
 No provider API key is required for document checks or the default demo agents. The optional external planner needs a server-side key.
 
