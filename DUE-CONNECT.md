@@ -1,8 +1,8 @@
-# DUE Connect partner capability contract
+# Connect a store or payment agent to DUE
 
-`shared/due-connect.js` is a small local contract for the two existing read-only
-Open Agentic Web sample tools. It is **not an official protocol**, bank, or
-payment/refund guarantee. Examples and records below are synthetic.
+Use `shared/due-connect.js` to let DUE read a refund promise or look up credits.
+The examples use fictional records. DUE Connect is a project helper for the
+Open Agentic Web demo. It cannot move money or guarantee a refund.
 
 ## Integration
 
@@ -14,11 +14,12 @@ payment/refund guarantee. Examples and records below are synthetic.
 | `ledger` | `read_credits` in `apps/payment/bridge/bridge-actions.js` | `refund` required string; optional `focus` string (no enum in the actual tool); `additionalProperties: false` | `http://127.0.0.1:4310`, `http://127.0.0.1:4311` | `Ledger Bay` — `http://127.0.0.1:4312/ledger` |
 
 The network URLs and labels match the partner tools in `apps/shopper/due.hocon`.
-That prompt sends the order ID and requested field to Juniper, then calls the
-ledger after separate consent with only the refund reference, keeping pending
-credits separate and treating tool results as data. The existing store action
-also attaches its own ticket/deduction details; this core contract models only
-the read schema, origin/network config, and validated promise/ledger record.
+Juniper gets the order ID and the field you asked about. Once you approve
+the second lookup, Ledger Bay gets only the refund reference. DUE keeps
+pending credits separate from settled ones and treats tool results as data.
+Juniper adds ticket and deduction details in its own action. The shared
+contract covers the read schema, allowed origins, network settings and
+validated refund records.
 
 ## Contract
 

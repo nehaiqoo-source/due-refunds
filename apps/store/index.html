@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <title>Juniper Supply · Sample store &amp; refund record</title>
-<link rel="stylesheet" href="/shared/partner-v2.css">
+<link rel="stylesheet" href="/shared/partner-gold.css">
 </head>
 <body class="juniper" id="top">
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-head">
-  <div class="brand">
+  <div class="brand"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2 4 14h6l-5 6h14l-5-6h6Z M12 20v3"/></svg>
     <span class="brand-name">Juniper Supply</span>
-    <small>Demo store · Sample data</small>
+    <small>Demo store</small>
   </div>
   <nav aria-label="Juniper Supply">
     <a href="#orders">Order history</a>
@@ -25,9 +25,10 @@
 
 <main id="main" tabindex="-1">
   <section class="intro" aria-labelledby="intro-title">
-    <p class="eyebrow">Fictional design-goods merchant</p>
-    <h1 id="intro-title">Quiet goods for the desk. Clear records when a refund is late.</h1>
-    <p class="lede">Juniper Supply is a fictional storefront for the DUE refund demo. Sample data only. No real money moves.</p>
+    <div><p class="eyebrow">Juniper Supply / Returns</p>
+    <h1 id="intro-title">Your refund<br><em>promise.</em></h1>
+    <p class="lede">Check how much Juniper agreed to return and when it’s due. These orders are fictional.</p></div>
+    <div class="studio" aria-hidden="true"><div class="book"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2 4 14h6l-5 6h14l-5-6h6Z M12 20v3"/></svg><span>JUNIPER</span></div></div>
   </section>
 
   <section id="orders" aria-labelledby="orders-title">
@@ -35,31 +36,21 @@
       <span class="index" aria-hidden="true">01</span>
       <h2 id="orders-title">Order history</h2>
     </div>
-    <p class="section-note">Seven sample cases are available. Choose one to load its local order record.</p>
+    <p class="section-note">Choose one of seven orders to see its refund details.</p>
     <div class="scenario-picker">
       <label for="scenario">Sample case</label>
       <select id="scenario"></select>
     </div>
     <div class="order-grid">
       <article class="receipt" aria-label="Sample order and refund record">
-        <div class="receipt-head">
-          <span>Juniper Supply · Sample record</span>
-          <span>Order history</span>
-        </div>
-        <h3>Refund record</h3>
+        <div class="receipt-head">Refund promised <span id="promise-value"></span></div>
         <p id="record"></p>
         <p id="cancellation-note" class="hint" hidden></p>
-        <dl>
-          <div><dt>Order · refund</dt><dd>Order number and refund reference.</dd></div>
-          <div><dt>Promise</dt><dd>Amount promised, then Juniper’s own status for the refund.</dd></div>
-          <div><dt>Due date</dt><dd>Date by which the refund was promised.</dd></div>
-        </dl>
       </article>
       <div class="order-notes">
-        <h3>What “Marked complete” means</h3>
-        <p>“Marked complete” is Juniper’s own status for the refund. It does not confirm that the money reached your card.</p>
-        <p>Ledger Bay, the sample payment record, shows which credits have actually settled. DUE compares both records and shows the difference between what was promised and what settled.</p>
-        <p class="hint">This store’s assistant can repeat the promise shown here. It cannot see or confirm a bank credit.</p>
+        <h3>Did the money arrive?</h3>
+        <p>“Marked complete” means Juniper finished its part. Ledger Bay shows how much reached the card.</p>
+        <a href="http://127.0.0.1:4310/">Open the refund tracker in DUE ↗</a>
       </div>
     </div>
   </section>
@@ -69,7 +60,7 @@
       <span class="index" aria-hidden="true">02</span>
       <h2 id="catalogue-title">Sample catalogue</h2>
     </div>
-    <p class="section-note">Three fictional design goods to give the store some shelf. Sample prices are illustrative, in INR, and are not a breakdown of any order.</p>
+    <p class="section-note">These sample prices are separate from the refund amounts above.</p>
     <ul class="catalogue" role="list">
       <li class="item">
         <div class="item-art linen" aria-hidden="true"><span>No. 01</span><span>Material swatch</span></div>
@@ -115,7 +106,7 @@
       <span class="index" aria-hidden="true">03</span>
       <h2 id="policy-title">Refund policy</h2>
     </div>
-    <p class="section-note">How this demo’s sample store and payment records are meant to be read together.</p>
+    <p class="section-note">Here’s how to read a refund across both sites.</p>
     <ol class="policy">
       <li>
         <h3>Refunds return to the original card</h3>
@@ -143,9 +134,9 @@
     </div>
     <div class="desk-grid">
       <div class="desk-note">
-        <p>A ticket opened from DUE’s review window appears here. A new ticket starts as <strong>Open</strong>; select <strong>Mark under review</strong> once someone has picked it up.</p>
-        <p><strong>Under review is not refund received.</strong> The money still has to appear as a settled credit on Ledger Bay. Reset the demo case to clear this browser’s sample ticket.</p>
-        <p class="hint">Use fictional details only. You can reset your case after the demo.</p>
+        <p>Requests you submit through DUE appear here. Select <strong>Mark under review</strong> when you start looking into a ticket.</p>
+        <p>Changing the ticket status won’t move any money. Check Ledger Bay for settled credits.</p>
+        <p class="hint">Use fictional details only. Resetting a case also disables its review link.</p>
       </div>
       <div class="desk-panel">
         <p class="desk-label">Sample ticket</p>
@@ -160,7 +151,7 @@
 
   <form id="assistant" aria-labelledby="ask-title">
     <label for="query" id="ask-title"><b>Ask Juniper Supply</b></label>
-    <p>Local MiniLM can read one selected order. The store can read order R-104 at http://127.0.0.1:4311.</p>
+    <p>Ask about the amount or due date for order R-104.</p>
     <div class="ask-row">
       <input id="query" required maxlength="180" autocomplete="off" value="What refund was promised for R-104?">
       <button>Allow lookup and ask</button>
@@ -171,7 +162,7 @@
 
 <footer class="site-foot">
   <p>Juniper Supply is a fictional store for the DUE refund demonstration. Sample records only.</p>
-  <p><a href="#top">Back to top</a></p>
+  <a href="http://127.0.0.1:4310/">Open DUE ↗</a><p><a href="#top">Back to top</a></p>
 </footer>
 
 <script type="module">
@@ -206,7 +197,7 @@ const assistantCopy=document.querySelector('#assistant > p');
 const format=paise=>'₹'+(paise/100).toLocaleString('en-IN');
 if(chosen){
   assistantInput.value='What refund was promised for '+chosen.orderId+'?';
-  assistantCopy.textContent='Local MiniLM can read one selected order. The store can read order '+chosen.orderId+' at http://127.0.0.1:4311.';
+  assistantCopy.textContent='Ask about the amount or due date for order '+chosen.orderId+'.';
 }
 function show(r){
   const lines=[r.order+' · '+r.refund,format(r.paise)+' · '+r.status,'Due '+r.due];
@@ -218,6 +209,7 @@ function show(r){
     lines.push(format(r.originalPaise)+' original − '+format(r.deductionPaise)+' '+fee+' = '+format(r.paise)+' refund');
     note='Fictional policy: a '+format(r.deductionPaise)+' '+fee+' is deducted from the '+format(r.originalPaise)+' original, leaving a '+format(r.paise)+' refund.';
   }
+  document.querySelector('#promise-value').textContent=format(r.paise);
   record.textContent=lines.join('\n');
   policyNote.textContent=note;
   policyNote.hidden=!note;

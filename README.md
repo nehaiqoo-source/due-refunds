@@ -1,6 +1,8 @@
 # DUE.
 
-Juniper Supply marked a ₹4,999 refund as complete. Ledger Bay shows only ₹3,499. DUE helps you check the ₹1,500 difference, ask the store to trace it, and see when the rest arrives.
+Juniper Supply says it refunded ₹4,999. Only ₹3,499 reached the card. Where’s the other ₹1,500?
+
+DUE checks both records with your permission. You can ask Juniper to trace the missing amount, then check Ledger Bay again to see whether the rest arrived. The demo uses fictional orders and credits.
 
 Live demo: [Refund tracker](https://due-refund-check.vercel.app) · [Juniper Supply](https://due-juniper-shop.vercel.app) · [Ledger Bay](https://due-ledger-bay.vercel.app).
 
@@ -8,7 +10,7 @@ Live demo: [Refund tracker](https://due-refund-check.vercel.app) · [Juniper Sup
 
 Open **Import a refund email or receipt** and select **Try example** or paste an English refund message. DUE also accepts .eml and .txt files up to 1 MB with at most 30,000 characters of message text. It ignores attachments. Use one INR amount per line for best results.
 
-Select **Extract details**. A small naive Bayes classifier trained on English transaction labels runs in the browser. It suggests which amounts were promised, credited or pending. A date parser looks for explicit deadlines. Check every field before calculating. Leave the sample tracker separate from personal records. Imported information stays in the tab and cannot create a ticket.
+Select **Extract details**. A small naive Bayes classifier trained on English transaction labels runs in the browser. It suggests which amounts were promised, credited or pending. A date parser looks for explicit deadlines. Check every field before calculating. Your message stays in the tab. Only the sample tracker can open a ticket.
 
 ## Try the demo
 
@@ -17,8 +19,8 @@ All records are fictional. Use sample questions only. DUE never connects to your
 Keep all three sites in the same browser profile and allow popups. Locally, support cases are stored in a session-scoped SQLite database. Juniper stores hosted cases in Neon PostgreSQL. Configure DATABASE_URL on the store project. The owner session stays in the browser. Select **Copy review link** on the support desk to let a second browser read one ticket and mark it under review. Anyone with the link has this access until you reset the case. Ledger credits remain browser-specific.
 
 1. Open the refund tracker and choose a sample case. Approve the store lookup, then the payment lookup.
-   The browser executes the declared DUE network to call its named peers; if the graph cannot verify a receipt, DUE labels its direct-read fallback. Activity shows actual consent, read outcomes and graph receipts.
-2. Download the evidence JSON if the records match. It can be independently recalculated and is not a signed bank receipt. For the overdue partial case, select **Verify my case**. Check the amounts, edit the message if needed, and confirm the request on Juniper Supply.
+   Watch the amounts appear under Juniper Supply and Ledger Bay. If the browser can’t verify a network receipt, DUE labels the direct lookup. Open **Activity** to see what you approved and which records came back.
+2. Download the JSON report to check the math later. It can’t verify who issued the records. For the overdue partial case, select **Verify my case**. Check the amounts, edit the message if needed, and confirm the request on Juniper Supply.
 3. Open the support desk and mark the case under review. The ₹1,500 is still missing.
 4. In Ledger Bay, select **Simulate ₹1,500 credit**. Return to DUE and select **Recheck refund**. The two credits now add up to ₹4,999.
 
@@ -38,19 +40,19 @@ Open the [tracker](http://127.0.0.1:4310), [store](http://127.0.0.1:4311) or [le
 
 ## Test the refund flow
 
-Run `npm run check` to validate the generated manifests. Run `node --test tests/*.test.mjs` and `python3 -m unittest discover -s tests -p 'test_*.py'` for the local unit/API checks. With both local servers running, run `node tests/scenarios.cjs`, `node tests/lookup.cjs`, `node tests/agent.cjs`, `node tests/payment.cjs` and `node tests/case.cjs` for the browser flows.
+Run `npm run check` to validate the generated manifests and `npm run test:unit` for the JavaScript and Python tests. With the local sites and router running, use `npm run test:browser` to check all three sites in Chrome. The partner tests check five screen widths and switch the selected order on both sites.
 
-Run `node tests/case.cjs --live` to test the deployed sites in an isolated Chrome profile.
+Run `node tests/case.cjs --live` to test the hosted ticket flow in an isolated Chrome profile. Use `node tests/partners.cjs --live` to check Juniper Supply and Ledger Bay.
 
 ## Deployment
 
 Three Vercel projects build from this repository. Run `node scripts/publish.mjs` with `shopper`, `store` or `payment` as the argument. Each build writes one site to `dist`, rewriting the local MiniLM router (`http://127.0.0.1:4313/v1`) to that site's hosted `/api` endpoint and the optional wording feature to `/api/generate`. For a different deployment, update the domains in `scripts/publish.mjs` and `vercel.json`.
 
-MiniLM classifies which refund field to read; the browser executes the graph and DUE calculates balances directly from the returned records. An optional server-side OpenAI-compatible planner is available via `DUE_AGENT_LLM_ENDPOINT=https://api.openai.com/v1`, `DUE_AGENT_LLM_MODEL` and `DUE_AGENT_LLM_API_KEY`. The optional external planner is disabled by default. Never put a private API key in client scripts, manifests, or Git. The local router never makes paid model calls.
+MiniLM identifies which refund detail you asked for. The browser runs the network and calculates the balance from the records it receives. An optional server-side OpenAI-compatible planner is available via `DUE_AGENT_LLM_ENDPOINT=https://api.openai.com/v1`, `DUE_AGENT_LLM_MODEL` and `DUE_AGENT_LLM_API_KEY`. The optional external planner is disabled by default. Never put a private API key in client scripts, manifests, or Git. The local router never makes paid model calls.
 
 The browser runtime in `runtime/` and build tools in `vendor/` come from [Cognizant's agentic-web](https://github.com/cognizant-ai-labs/agentic-web/tree/2775370b561495317472a1edaf879d1dbf28f353) under their included licenses.
 
-See [DUE Connect](DUE-CONNECT.md) for the reusable, read-only partner capability contract and synthetic integration example.
+See [DUE Connect](DUE-CONNECT.md) for an example of connecting a read-only store or payment agent.
 
 ### Checking a refund again
 
