@@ -45,3 +45,11 @@ MiniLM classifies which refund field to read; the browser executes the graph and
 The browser runtime in `runtime/` and build tools in `vendor/` come from [Cognizant's agentic-web](https://github.com/cognizant-ai-labs/agentic-web/tree/2775370b561495317472a1edaf879d1dbf28f353) under their included licenses.
 
 See [DUE Connect](DUE-CONNECT.md) for the reusable, read-only partner capability contract and synthetic integration example.
+
+### Checking a refund again
+
+The calculator runs in your browser. Custom amounts cannot open a ticket. Import a downloaded evidence report to recalculate the result. This checks whether the figures agree, but cannot prove who supplied them.
+
+For an open demo ticket, choose “Allow one recheck on return” before switching tabs. DUE reads both records once when you return. You can cancel before leaving. Closing the page ends the check.
+
+Run `node tests/tools.cjs --live` to test the calculator and evidence import on the deployed site.

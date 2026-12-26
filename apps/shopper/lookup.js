@@ -142,7 +142,8 @@ deny.onclick=()=>{
     show('Payment not checked','Ledger Bay received no request. The store record alone cannot confirm receipt.') :
     show('Lookup declined','No request was sent to the store.');
 };
-allow.onclick=async()=>{
+allow.onclick=lookup;
+async function lookup(){
   if(deny.hidden) return start();
   allow.disabled=true;
   deny.hidden=true;
@@ -219,7 +220,13 @@ allow.onclick=async()=>{
     const fresh=hosted?confirmed:await read(ledger,'Ledger Bay','read_credits',{refund:data.refund});
     if(token!==seq)return false;
     return !snapshotChanged(snapshot,createSnapshot({promise:cur,ledger:fresh}));
-  },start,evidence);
+  },start,evidence,async()=>{
+    if(seq!==token)return;
+    start();
+    const refresh=seq;
+    await lookup();
+    if(seq===refresh && promise && promise.refund===p.refund && !deny.hidden)await lookup();
+  });
   show(t.title,'Ledger Bay · '+data.refund+' · '+data.destination+' · As of '+data.asOf+
     (t.pending?'\nPending credits are excluded from the gap.':''));
 };

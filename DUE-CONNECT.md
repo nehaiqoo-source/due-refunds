@@ -4,7 +4,9 @@
 Open Agentic Web sample tools. It is **not an official protocol**, bank, or
 payment/refund guarantee. Examples and records below are synthetic.
 
-## Existing integration (unchanged)
+## Integration
+
+[Ledger Bay](apps/payment/bridge/bridge-actions.js) registers its live demo read through DUE Connect. The adapter validates the reference and normalizes credits before handing the result to the browser runtime. Juniper registers its own action to include ticket status.
 
 | Role | Actual bridge action | Exact input schema | `callerOrigins` | Shopper network label / URL |
 | --- | --- | --- | --- | --- |

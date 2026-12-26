@@ -73,7 +73,7 @@ function button(title,fn){
 function link(title,url){
   const a=add('a',title);a.href=url;a.target='_blank';a.rel='noopener';
 }
-export function present(r,data,t,recheck,start,evidenceInfo){
+export function present(r,data,t,recheck,start,evidenceInfo,onReturn){
   clearCase();
   const signal=active.signal;
   const showEvidence=()=>renderEvidence(evidenceInfo,r);
@@ -100,6 +100,24 @@ export function present(r,data,t,recheck,start,evidenceInfo){
     link('Open demo ledger','http://127.0.0.1:4312');
     add('br','');
     button('Recheck refund',start);
+    if(!t.gap&&!t.pending)return;
+    const note=add('p','Allow one automatic check when you return to this tab. Juniper will receive '+r.order+' and Ledger Bay will receive '+r.refund+'.');
+    note.setAttribute('role','status');
+    let armed=false,away=false;
+    const toggle=button('Allow one recheck on return',()=>{
+      armed=!armed;
+      away=false;
+      toggle.textContent=armed?'Cancel automatic check':'Allow one recheck on return';
+      note.textContent=armed?'Switch to the ledger and come back. DUE will recheck both records once.':'Automatic check cancelled. No further requests scheduled.';
+    });
+    document.addEventListener('visibilitychange',()=>{
+      if(!armed)return;
+      if(document.hidden){away=true;return}
+      if(!away)return;
+      armed=false;
+      activity('Rechecking both approved records on return');
+      onReturn();
+    },{signal:active.signal});
   }
   if(r.ticket){track(r.ticket);return}
   showEvidence();

@@ -17,7 +17,7 @@ const assert=require('node:assert/strict');
     await p.fill('#query',q);
     await p.click('#assistant button');
     await p.waitForSelector('#assistant button:enabled',{timeout:95000});
-    const text=await p.textContent('output');
+    const text=await p.textContent('#assistant output');
     console.log(port,calls,reads,text);
     return text;
    }

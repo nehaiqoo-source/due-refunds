@@ -44,15 +44,57 @@ const assert=require('node:assert/strict');
   await click(win,'Confirm submission');
   await p.locator("#case h2").filter({hasText:/JS-.*Open/}).waitFor();
   const id=(await p.textContent('#case h2')).split(' ')[0];
-  await win.click('#desk');await click(win,'Mark under review');
+  await win.click('#desk');
+  let reviewer;
+  if(live){
+    const origin=new URL(win.url()).origin;
+    await win.evaluate(()=>Object.defineProperty(navigator,'clipboard',{
+      value:{writeText:async text=>{window.testLink=text}}
+    }));
+    await click(win,'Copy review link');
+    await win.getByText(/Review link copied/).waitFor();
+    const link=await win.evaluate(()=>window.testLink);
+    assert(new URL(link).origin===origin && link.includes('#review='));
+    const other=await b.newContext();
+    reviewer=await other.newPage();
+    await reviewer.goto(origin);
+    await reviewer.getByText(/No ticket for/).waitFor();
+    await reviewer.goto('about:blank');
+    await reviewer.goto(link);
+    await reviewer.locator('#case').filter({hasText:id}).waitFor();
+    assert.equal(await reviewer.isVisible('#clear'),false);
+    await click(reviewer,'Mark under review');
+    await reviewer.locator('#case').filter({hasText:'Under review'}).waitFor();
+  }else await click(win,'Mark under review');
   await check();
   assert.equal(await p.textContent('#case h2'),id+' · Under review');
   assert.equal(await p.locator('#label').innerText(),'₹1,500 missing');
   assert.equal(await p.getByText('Verify my case').count(),0);
+  await p.bringToFront();
+  await click(p,'Allow one recheck on return');
+  // Headless Chromium may keep both tabs visible.
+  await pay.bringToFront();
+  await p.evaluate(()=>{
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
   await click(pay,'Simulate ₹1,500 credit');
-  await click(p,'Recheck refund');await click(p,'Allow lookup');await click(p,'Allow payment lookup');
+  await pay.getByText('Remove sample credit C-18').waitFor();
+  await p.bringToFront();
+  await p.evaluate(()=>{
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
   await p.locator("#label").filter({hasText:/Refund received in full/}).waitFor();
   assert.equal(await p.textContent('#case h2'),id+' · Under review');
+  if(live){
+    win.once('dialog',d=>d.accept());
+    await win.click('#clear');
+    await win.getByText(/No ticket for/).waitFor();
+    await reviewer.reload();
+    await reviewer.getByText(/no longer active/).waitFor();
+    console.log('PASS isolated reviewer, status sync and revocation');
+  }
   console.log('PASS cancel, stale evidence, submission, persistence, duplicate prevention, independent settlement');
  }finally{await b.close()}
 })();

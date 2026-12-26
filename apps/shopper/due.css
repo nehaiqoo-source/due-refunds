@@ -110,3 +110,15 @@ footer:has(#deny[hidden]){margin-top:12px}
 #summary:not(:empty){margin-top:16px}
 #summary div{padding:9px 0}
 }
+#custom{margin-top:30px;border-top:1px solid var(--line);padding-top:24px}
+#custom summary{cursor:pointer;font-weight:550;font-size:19px;letter-spacing:-.025em}
+#calculator{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));align-items:end;gap:18px}
+#calculator label{font-size:14px;color:var(--muted);min-width:0}
+#calculator input{display:block;margin-top:6px;color:var(--paper)}
+#calculator output{grid-column:1/-1;margin:0;color:var(--accent)}
+html{overflow-x:clip}
+#verify{margin-top:24px;border-top:1px solid var(--line);padding-top:24px}
+#verify summary{cursor:pointer;font-weight:550;font-size:19px;letter-spacing:-.025em}
+#verify input{max-width:100%}
+#verify [role=status],#calculator output{white-space:pre-line}
+@media(max-width:650px){.art{right:-1%}}
