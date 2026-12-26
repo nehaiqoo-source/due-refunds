@@ -199,3 +199,6 @@ em{color:var(--gold);background:linear-gradient(115deg,#bf995e,#fff2d6 46%,#d8b5
   .jump{margin-top:12px}
 }
 @media(max-width:650px){.jump{margin-top:12px;font-size:13px}}
+.modes{display:flex;width:fit-content;max-width:100%;margin:22px auto 0;border:1px solid var(--line);padding:4px;border-radius:30px;gap:0;background:#171717}
+.modes a{border-radius:25px;padding:10px clamp(11px,3vw,24px);font-size:clamp(12px,3.4vw,14px);font-weight:550;color:var(--paper);text-decoration:none}
+.modes a[aria-current]{background:linear-gradient(155deg,#fff2d7,#dfb877);color:#161310}

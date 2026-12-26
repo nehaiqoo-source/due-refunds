@@ -6,7 +6,19 @@ DUE checks both records with your permission. You can ask Juniper to trace the m
 
 Live demo: [Refund tracker](https://due-refund-check.vercel.app) · [Juniper Supply](https://due-juniper-shop.vercel.app) · [Ledger Bay](https://due-ledger-bay.vercel.app).
 
-## Import an email or text receipt
+## Check your own refund
+
+Choose [Check my refund](https://due-refund-check.vercel.app/personal.html) to compare a refund message with an INR statement. Paste the message or choose a .txt or .eml file. Review the merchant, refund reference, amount and due date. You can enter these yourself.
+
+Choose a CSV with Date, Description and Credit columns, or a text PDF with a separate credit column or amounts marked CR. Use one account at a time. The reader accepts up to 10 MB, 60 PDF pages and 2,000 detected credits. Scans and password-protected PDFs won’t work.
+
+DUE puts likely matches first. Check each one against the original statement. Select only settled credits for this refund, or explicitly confirm that you found none. A gap tells you how much you couldn’t match. A pending payment, an incomplete date range or a misread row can also explain a gap.
+
+The files stay in the browser. You can download a personal JSON summary or copy an editable message to the store. DUE won’t send it. The personal summary is separate from the demo network’s evidence report. **Clear my data** resets the page. It doesn’t delete downloads or clear your clipboard.
+
+No provider API key is required for document checks or the default demo agents. The optional external planner needs a server-side key.
+
+## Try the calculator in Explore demo
 
 Open **Import a refund email or receipt** and select **Try example** or paste an English refund message. DUE also accepts .eml and .txt files up to 1 MB with at most 30,000 characters of message text. It ignores attachments. Use one INR amount per line for best results.
 

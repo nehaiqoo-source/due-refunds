@@ -1,0 +1,16 @@
+main{max-width:820px;margin:44px auto 80px}
+main h1{font-size:clamp(42px,6vw,76px);margin:14px 0}
+section{background:linear-gradient(125deg,#1d1c19,#111);border:1px solid var(--line);border-radius:22px;margin:26px 0;padding:clamp(16px,3vw,32px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.grid label{min-width:0}
+input,textarea{display:block;margin:7px 0 14px;color:white;font-size:16px}
+textarea{resize:vertical}
+main button{background:linear-gradient(155deg,#fff2d7,#dfb877);margin:6px 6px 6px 0}
+main button:disabled{opacity:.6}
+small,#balance,#hint,#notice,#saved{color:var(--gold)}
+#rows{max-height:400px;overflow:auto}
+#rows label,.confirm{padding:15px 0;display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);font-size:14px}
+input[type=checkbox]{flex:none;width:19px;height:19px;accent-color:var(--gold);margin:0}
+#rows b{margin-left:auto;color:var(--accent);white-space:nowrap}
+#rows span{min-width:0;white-space:pre-line}
+[hidden]{display:none!important}
