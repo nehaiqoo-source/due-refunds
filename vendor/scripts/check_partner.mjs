@@ -1,3 +1,4 @@
+// DUE modification: import the shared runtime from the repository root.
 // Check a partner site's agent network before this site calls it.
 //
 // Usage:
@@ -10,11 +11,11 @@
 
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { sameOriginAsset } from "../runtime/action-transport.js";
-import { parseHocon } from "../runtime/hocon.js";
-import { AgentNetwork, parseExternalAgent, validateNetwork } from "../runtime/kernel.js";
-import { resolveUrl } from "../runtime/remote.js";
-import { requiresThirdPartyApproval, safeName } from "../runtime/runner.js";
+import { sameOriginAsset } from "../../runtime/action-transport.js";
+import { parseHocon } from "../../runtime/hocon.js";
+import { AgentNetwork, parseExternalAgent, validateNetwork } from "../../runtime/kernel.js";
+import { resolveUrl } from "../../runtime/remote.js";
+import { requiresThirdPartyApproval, safeName } from "../../runtime/runner.js";
 
 /**
  * Checks one partner network URL with the skill's own runtime.

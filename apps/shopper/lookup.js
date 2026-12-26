@@ -15,6 +15,7 @@ function show(title,detail,next='Start over',decline=''){
   result.textContent=detail;
   allow.textContent=next;
   allow.setAttribute('aria-label',next);
+  deny.disabled=false;
   deny.hidden=!decline;
   deny.textContent=decline;
   allow.disabled=false;

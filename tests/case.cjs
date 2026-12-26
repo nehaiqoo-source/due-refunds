@@ -4,10 +4,11 @@ const assert=require('node:assert/strict');
  const b=await chromium.launch({channel:'chrome'});
  try{
   const context=await b.newContext({viewport:{width:390,height:844}});const p=await context.newPage();
-  p.setDefaultTimeout(6000);
+  const live=process.argv.includes('--live');
+  p.setDefaultTimeout(live?25000:6000);
   const click=(page,name)=>page.getByRole('button',{name,exact:true}).click();
   async function check(){
-    await p.goto('http://127.0.0.1:4310/');
+    await p.goto(live?'https://due-refund-check.vercel.app/':'http://127.0.0.1:4310/');
     await click(p,'Allow lookup');await click(p,'Allow payment lookup');
     await clickReady();
   }
@@ -17,7 +18,7 @@ const assert=require('node:assert/strict');
     await click(p,'Verify my case');await click(p,'Review support request');
     if(!aiTested){
       aiTested=true;
-      await click(p,'Suggest wording with local AI');
+      await click(p,live?'Suggest wording with hosted AI':'Suggest wording with local AI');
       await p.locator('#case p').filter({hasText:/suggested wording|original wording/}).waitFor({timeout:20000});
       assert.match(await p.inputValue('textarea'),/₹1,500.*RF-82.*₹4,999.*₹3,499/);
       console.log(await p.inputValue('textarea'));
@@ -32,7 +33,7 @@ const assert=require('node:assert/strict');
   await check();
   win=await review();
   const pay=await p.context().newPage();
-  await pay.goto('http://127.0.0.1:4312');
+  await pay.goto(live?'https://due-ledger-bay.vercel.app':'http://127.0.0.1:4312');
   await click(pay,'Simulate ₹1,500 credit');
   await click(win,'Confirm submission');
   await win.getByText(/Records changed/).waitFor();

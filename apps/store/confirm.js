@@ -42,4 +42,5 @@ send.onclick=async()=>{
   }else notify('verify');
   setTimeout(()=>{if(waiting){waiting=false;state.textContent='No response. Close this window and recheck in DUE.'}},27000);
 };
+cancel.disabled=false;
 notify('ready');

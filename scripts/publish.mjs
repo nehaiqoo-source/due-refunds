@@ -16,6 +16,7 @@ for(const file of readdirSync('dist',{recursive:true})){
     .replaceAll('qwen2.5:1.5b','all-MiniLM-L6-v2')
     .replaceAll('local Ollama model','hosted AI service').replaceAll('local AI','hosted AI')
     .replaceAll('locally with Qwen','on hosted MiniLM').replaceAll('local Qwen','hosted AI').replaceAll('Local Qwen','Hosted AI');
+  s=s.replace('Sample records only. No access to your bank account.', 'Sample data only. Allow partner popups to check records.');
   writeFileSync('dist/'+file,s);
 }
 cpSync('runtime','dist/runtime',{recursive:true});
