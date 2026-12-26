@@ -1,3 +1,4 @@
+import {read,hosted} from '/shared/read.js';
 import {saveTicket} from './tickets.js';
 const due='http://127.0.0.1:4310';
 const send=document.querySelector('#send'),cancel=document.querySelector('#cancel'),state=document.querySelector('#state');
@@ -31,9 +32,14 @@ addEventListener('message',async e=>{
     opener.postMessage({type:'receipt',id:t.id,status:t.status,created:t.created,updated:t.updated},due);
   }catch{state.textContent='Check the support desk before retrying.';cancel.disabled=false}
 });
-send.onclick=()=>{
+send.onclick=async()=>{
   waiting=true;send.disabled=true;
-  state.textContent='Rechecking both records…';notify('verify');
+  state.textContent='Rechecking both records…';if(hosted){
+    try{
+      const fresh=await read('http://127.0.0.1:4312','Ledger Bay','read_credits',{refund:draft.refund});
+      opener.postMessage({type:'verify',fresh},due);
+    }catch{state.textContent='Could not check Ledger Bay. Allow popups and retry.';waiting=false;send.disabled=false;return}
+  }else notify('verify');
   setTimeout(()=>{if(waiting){waiting=false;state.textContent='No response. Close this window and recheck in DUE.'}},27000);
 };
 notify('ready');

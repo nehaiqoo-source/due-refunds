@@ -13,9 +13,9 @@ for(const file of readdirSync('dist',{recursive:true})){
   s=s.replaceAll('http://127.0.0.1:11434/v1','https://'+domains[site]+'.vercel.app/api')
     .replaceAll('http://127.0.0.1:11434/api/generate','/api/generate')
     .replaceAll("location.port==='4312'","location.origin==='"+origins[2]+"'")
-    .replaceAll('qwen2.5:1.5b','openai/gpt-4.1-mini')
+    .replaceAll('qwen2.5:1.5b','all-MiniLM-L6-v2')
     .replaceAll('local Ollama model','hosted AI service').replaceAll('local AI','hosted AI')
-    .replaceAll('locally with Qwen','through Vercel AI Gateway').replaceAll('local Qwen','hosted AI').replaceAll('Local Qwen','Hosted AI');
+    .replaceAll('locally with Qwen','on hosted MiniLM').replaceAll('local Qwen','hosted AI').replaceAll('Local Qwen','Hosted AI');
   writeFileSync('dist/'+file,s);
 }
 cpSync('runtime','dist/runtime',{recursive:true});

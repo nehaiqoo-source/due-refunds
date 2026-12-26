@@ -1,0 +1,1 @@
+Quantized all-MiniLM-L6-v2 encoder and vocabulary from [Xenova on Hugging Face](https://huggingface.co/Xenova/all-MiniLM-L6-v2/tree/751bff37182d3f1213fa05d7196b954e230abad9), Apache 2.0. The ONNX file is renamed from onnx/model_quantized.onnx. Upstream model by sentence-transformers.

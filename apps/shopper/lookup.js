@@ -1,6 +1,6 @@
 import {activity} from './activity.js';
 import {present,clearCase} from './case.js';
-import {ActionBridgeClient} from '/runtime/action-transport.js';
+import {read,hosted} from '/shared/read.js';
 import {money,compare,dateOK} from '/shared/reconcile.js';
 const store='http://127.0.0.1:4311', ledger='http://127.0.0.1:4312';
 const result=document.querySelector('#result'), label=document.querySelector('#label');
@@ -33,16 +33,7 @@ function row(key,value){
   }
   summary.append(line);
 }
-async function read(origin,brand,name,args){
-  const client=new ActionBridgeClient(origin+'/bridge/action-bridge.html',brand);
-  const timeout=setTimeout(()=>client.dispose(),12000);
-  try{
-    await client.connect();
-    const catalog=await client.request('catalog');
-    if(!catalog.some(a=>a.name===name && a.effect==='read')) throw Error('Read unavailable');
-    return await client.request('execute',{name,args,requestId:crypto.randomUUID()});
-  }finally{clearTimeout(timeout);client.dispose()}
-}
+
 start();
 deny.onclick=()=>promise ?
   show('Payment not checked','Ledger Bay received no request. The store record alone cannot confirm receipt.') :
@@ -71,10 +62,10 @@ allow.onclick=async()=>{
     for(const credit of t.rows) row(credit.id+' · '+credit.status,money(credit.paise));
     document.body.dataset.state=t.gap&&t.overdue?'missing':!t.gap&&!t.pending?'matched':'waiting';
     const snapshot=JSON.stringify([promise,data]);
-    present(promise,data,t,async()=>{
-      const current=await read(store,'Juniper Supply','read_promise',{order:'R-104'});
+    present(promise,data,t,async(confirmed)=>{
+      const current=await read(store,'Juniper Supply','read_promise',{order:'R-104'},false);
       if(current.ticket || current.refund!==data.refund)return false;
-      const fresh=await read(ledger,'Ledger Bay','read_credits',{refund:data.refund});
+      const fresh=hosted?confirmed:await read(ledger,'Ledger Bay','read_credits',{refund:data.refund});
       return JSON.stringify([current,fresh])===snapshot;
     },start);
     show(t.title,'Ledger Bay · '+data.refund+' · '+data.destination+' · As of '+data.asOf+

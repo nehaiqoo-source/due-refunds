@@ -16,6 +16,6 @@ Run npm run check to check generated manifests. Run node tests/lookup.cjs, node 
 
 ## Deployment
 
-Three Vercel projects build the same repository. Run node scripts/publish.mjs with shopper, store or payment as its argument. Output goes to dist. Replace the domains in scripts/publish.mjs and vercel.json for another deployment. Hosted model calls use Vercel AI Gateway through server functions. Use only fictional questions. The AI never calculates displayed balances.
+Three Vercel projects build the same repository. Run node scripts/publish.mjs with shopper, store or payment as its argument. Output goes to dist. Replace the domains in scripts/publish.mjs and vercel.json for another deployment. Vercel functions run the MiniLM encoder to rank question intents and select reviewed wording. Allow popup windows for partner reads so that each site can read its own browser storage. Use only fictional questions. The AI never calculates displayed balances.
 
 The runtime and builder in vendor come from [Cognizant's agentic-web](https://github.com/cognizant-ai-labs/agentic-web/tree/2775370b561495317472a1edaf879d1dbf28f353) under their included licenses.

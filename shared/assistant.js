@@ -52,7 +52,9 @@ async function ask(question,order){
   if(!record) return 'No verified result. Try asking for the amount, due date or reference.';
   if(payment){
     const t=totals(record);
-    return (record.direct?'Direct ledger lookup · ':'Agent lookup · ')+record.refund+' · '+record.asOf+' · Settled '+money(t.settled)+' · Pending '+money(t.pending)+' · '+t.rows.map(r=>r.id).join(', ');
+    const fields=['Settled '+money(t.settled),'Pending '+money(t.pending)];
+    if(record.focus==='pending') fields.reverse();
+    return (record.direct?'Direct ledger lookup · ':'Agent lookup · ')+record.refund+' · '+record.asOf+' · '+fields.join(' · ')+' · '+t.rows.map(r=>r.id).join(', ');
   }
   const values={
     amount:'Promised: ₹'+(record.paise/100).toLocaleString('en-IN'),

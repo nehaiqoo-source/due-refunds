@@ -76,7 +76,7 @@ export function present(r,data,t,recheck,start){
         // Only the request for a closing sentence reaches the model.
         const response=await fetch('http://127.0.0.1:11434/api/generate',{
           method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(15000),
-          body:JSON.stringify({model:'qwen2.5:1.5b',stream:false,
+          body:JSON.stringify({partial:t.settled>0,model:'qwen2.5:1.5b',stream:false,
             prompt:'Write only one short polite question asking customer support to trace the remaining refund and give an expected arrival date. No numbers, placeholders or greeting.'})
         });
         const question=(await response.json()).response.split(/(?<=\?)/)[0].trim().replace(/^Hello, /i,'').replace(/^./,c=>c.toUpperCase()).replace(/^[“"]|[”"]$/g,'');
@@ -109,14 +109,14 @@ export function present(r,data,t,recheck,start){
       signal.addEventListener('abort',cleanup,{once:true});
       async function receive(e){
         if(e.origin!==store||e.source!==popup)return;
-        if(e.data.type==='ready')popup.postMessage({type:'draft',message:text.value.trim(),evidence},store);
+        if(e.data.type==='ready')popup.postMessage({type:'draft',message:text.value.trim(),evidence,refund:r.refund},store);
         if(e.data.type==='cancel'){
           cleanup();note.textContent='Cancelled. Nothing submitted.';text.readOnly=false;review.disabled=false;
         }
         if(e.data.type==='verify'&&!verifying){
           verifying=true;
           let ok=false;
-          try{ok=await recheck()}catch{ok=false}
+          try{ok=await recheck(e.data.fresh)}catch{ok=false}
           if(signal.aborted||popup.closed)return;
           popup.postMessage({type:ok?'verified':'changed'},store);
           if(!ok)note.textContent='Records changed or unavailable. Start over to refresh.';
