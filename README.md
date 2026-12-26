@@ -10,9 +10,11 @@ DUE checks both records with your permission. You can ask Juniper to trace the m
 
 Choose [Check my refund](https://due-refund-check.vercel.app/) to compare a refund message with an INR statement. Paste the message or choose a .txt, .eml, PDF, PNG, JPG or WebP file. Review the merchant, refund reference, amount and due date. You can enter these yourself.
 
-You can also add the original purchase invoice. A purchase total can differ from the promised refund, so DUE keeps them separate. For bills and confirmations, the browser runs English OCR on images and scanned pages with no usable text. Use an unlocked PDF of up to five pages or an image up to 10 MB. Check every suggested field, especially digits and dates.
+You can also add the original purchase invoice. A purchase total can differ from the promised refund, so DUE keeps them separate. For bills and confirmations, the browser runs English OCR on images and scanned pages with no usable text. Use a PDF of up to five pages or an image up to 10 MB. Check every suggested field, especially digits and dates.
 
-Choose a CSV with Date, Description and Credit columns, or a text PDF with a separate credit column or amounts marked CR. Use one account at a time. The reader accepts up to 10 MB, 60 PDF pages and 2,000 detected credits. Bank statements need selectable text. Scanned or password-protected statements won’t work.
+Choose a CSV with Date, Description and Credit columns, or a text PDF with a separate credit column or amounts marked CR. Use one account at a time. The reader accepts up to 10 MB, 60 PDF pages and 2,000 detected credits. Bank statements need selectable text. Scanned bank statements won’t work.
+
+For a password-protected invoice, refund confirmation or statement, enter the PDF’s opening password when prompted. DUE uses it in the browser for that file only. You can retry or cancel. The [fictional test PDF](tests/fixtures/protected-sample.pdf) opens with `DUE-sample-42`.
 
 DUE ranks credits by reference, merchant, amount and proximity to the due date. A partial credit with the right reference ranks above an unrelated transfer for the full amount. DUE flags repeated entries with the same date, amount and description and lets you select one per group. If two identical entries really are separate payments, check with the bank before using this report.
 

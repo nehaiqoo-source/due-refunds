@@ -1,3 +1,4 @@
+import {openPdf} from './pdf-access.js';
 import {paise,promiseDetails} from './statement.js';
 
 export function invoiceFields(text){
@@ -10,7 +11,7 @@ export function invoiceFields(text){
   return {seller:promiseDetails(text).merchant,number:number||'',paid:amounts.size===1?String([...amounts][0]/100):''};
 }
 
-export async function scan(file,progress,signal){
+export async function scan(file,progress,signal,label){
   if(file.size>10000000)throw Error();
   let worker;
   const check=()=>signal.throwIfAborted();
@@ -45,11 +46,8 @@ export async function scan(file,progress,signal){
       }finally{bitmap.close()}
     }
     if(!/\.pdf$/i.test(file.name))throw Error();
-    const pdf=await import('./mime/pdf.js');
-    pdf.GlobalWorkerOptions.workerSrc='/mime/pdf.worker.js';
-    const task=pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,useWorkerFetch:false});
+    const {task,doc}=await openPdf(file,label,signal);
     try{
-      const doc=await task.promise;
       if(doc.numPages>5)throw Error();
       const pages=[];
       for(let i=1;i<=doc.numPages;i++){

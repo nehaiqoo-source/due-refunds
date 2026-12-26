@@ -32,3 +32,7 @@ input[type=checkbox]{flex:none;width:19px;height:19px;accent-color:var(--gold);m
 #rows label:has(:checked){background:#ade8ca0d}
 #rows label{cursor:pointer}
 @media(max-width:440px){#steps li{font-size:11px}#purchase small{font-size:9px;letter-spacing:.04em}}
+#pdfAccess{width:min(430px,92vw);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,5vw,32px);background:linear-gradient(145deg,#27231f,#111);color:var(--paper)}
+#pdfAccess h2{margin-top:12px}
+#pdfAccess [role=alert]{color:#ffb699}
+#unlock{background:linear-gradient(155deg,#fff2d7,#dfb877)}

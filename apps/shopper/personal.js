@@ -1,3 +1,4 @@
+import {UnlockCancelled} from './pdf-access.js';
 import {scan,invoiceFields} from './documents.js';
 import {extract} from './extract.js';
 import {paise,rankCredits,promiseDetails} from './statement.js';
@@ -7,7 +8,7 @@ const val=id=>$(id).value.trim();
 const money=n=>'₹'+(n/100).toLocaleString('en-IN',{maximumFractionDigits:2});
 const fields=['merchant','reference','amount','deadline'];
 let credits=[],report,mailSeq=0,bankSeq=0;
-let mailJob,billJob;
+let mailJob,billJob,bankJob;
 const billKeys=['seller','number','paid'];
 function progress(){
   const ready=val('merchant')&&paise(val('amount'));
@@ -69,12 +70,15 @@ $('email').onchange=async()=>{
   $('hint').textContent='Reading email…';
   try{
     const text=/\.(txt|eml)$/i.test(file.name)?await email(file):
-      await scan(file,msg=>{if(seq===mailSeq)$('hint').textContent=msg},mailJob.signal);
+      await scan(file,msg=>{if(seq===mailSeq)$('hint').textContent=msg},mailJob.signal,'refund confirmation');
     if(seq!==mailSeq)return;
     if(!text.trim()||text.length>30000||text.includes('\0'))throw Error();
     $('source').value=text;
     $('hint').textContent='Check the message, then select Extract details.';
-  }catch{if(seq===mailSeq)$('hint').textContent='Couldn’t read this document. Paste the refund details or enter them manually.'}
+  }catch(error){
+    if(seq!==mailSeq)return;
+    if(error instanceof UnlockCancelled){$('email').value='';$('hint').textContent='Cancelled. Choose the confirmation again to retry.';return}
+    $('hint').textContent='Couldn’t read this document. Paste the refund details or enter them manually.'}
 };
 $('extract').onclick=()=>{
   const text=val('source');
@@ -86,6 +90,8 @@ $('extract').onclick=()=>{
   render();
 };
 $('statement').onchange=async()=>{
+  bankJob?.abort();
+  bankJob=new AbortController();
   const file=$('statement').files[0],seq=++bankSeq;
   credits=[];
   render();
@@ -93,14 +99,16 @@ $('statement').onchange=async()=>{
   if(!file)return;
   $('notice').textContent='Reading your statement…';
   try{
-    const rows=await readStatement(file);
+    const rows=await readStatement(file,bankJob.signal);
     if(seq!==bankSeq)return;
     if(!rows.length||rows.length>2000)throw Error();
     credits=rows;
     $('notice').textContent='Possible credits found · '+rows.length+'. Some entries may be missing. Check the original statement before continuing.';
     render();
-  }catch{
-    if(seq===bankSeq)$('notice').textContent='Couldn’t identify usable credits. Try a smaller CSV with Date, Description and Credit columns. No balance was calculated.';
+  }catch(error){
+    if(seq!==bankSeq)return;
+    if(error instanceof UnlockCancelled){$('statement').value='';$('notice').textContent='Cancelled. Choose the statement again to retry.';return}
+    $('notice').textContent='Couldn’t identify usable credits. Try a smaller CSV with Date, Description and Credit columns. No balance was calculated.';
   }
 };
 $('none').onchange=()=>{
@@ -151,7 +159,7 @@ $('download').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(link.href),2000);
 };
 function wipe(){
-  mailSeq++;bankSeq++;mailJob?.abort();removeBill();
+  mailSeq++;bankSeq++;bankJob?.abort();mailJob?.abort();removeBill();
   credits=[];
   for(const id of ['source','email','statement'])$(id).value='';
   $('notice').textContent='';
@@ -185,14 +193,18 @@ $('invoice').onchange=async()=>{
   const status=msg=>{if(!job.signal.aborted)$('billStatus').textContent=msg};
   status('Reading your invoice…');
   try{
-    const text=await scan(file,status,job.signal);
+    const text=await scan(file,status,job.signal,'invoice');
     if(!text.trim())throw Error();
     if(job.signal.aborted)return;
     const fields=invoiceFields(text);
     for(const id of billKeys)$(id).value=fields[id];
     invalidate();
     status(invoiceData()?'Check these suggestions before continuing. Fill in any missing details.':'No clear invoice fields found. Enter the details below.');
-  }catch{status('Couldn’t read this bill. Try an unlocked PDF or a clearer image, or enter the details yourself.')}
+  }catch(error){
+    if(job.signal.aborted)return;
+    if(error instanceof UnlockCancelled){$('invoice').value='';status('Cancelled. Choose the invoice again to retry.');return}
+    status('Couldn’t read this bill. Try a clearer copy or enter the details yourself.');
+  }
 };
 $('invoice').disabled=false;
 $('pdfReport').onclick=async()=>{

@@ -1,3 +1,4 @@
+import {openPdf} from './pdf-access.js';
 import {parseTable,pdfRows} from './statement.js';
 export async function email(file){
   if(file.size>1000000||!/[.](txt|eml)$/i.test(file.name))throw Error();
@@ -7,7 +8,7 @@ export async function email(file){
   const mail=await new Mail().parse(await file.arrayBuffer());
   return mail.text||htmlToText(mail.html||'');
 }
-export async function readStatement(file){
+export async function readStatement(file,signal){
   if(file.size>10000000)throw Error();
   if(/\.csv$/i.test(file.name)){
     const parsed=window.Papa.parse(await file.text(),{skipEmptyLines:'greedy',delimitersToGuess:[',',';','\t','|']});
@@ -15,11 +16,8 @@ export async function readStatement(file){
     return parseTable(parsed.data);
   }
   if(!/\.pdf$/i.test(file.name))throw Error();
-  const pdf=await import('./mime/pdf.js');
-  pdf.GlobalWorkerOptions.workerSrc='/mime/pdf.worker.js';
-  const task=pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,useWorkerFetch:false});
+  const {task,doc}=await openPdf(file,'bank statement',signal);
   try{
-    const doc=await task.promise;
     if(doc.numPages>60)throw Error();
     const rows=[];
     for(let n=1;n<=doc.numPages;n++){
