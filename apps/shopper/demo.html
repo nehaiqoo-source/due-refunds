@@ -29,12 +29,12 @@
 <details id="inbox">
 <summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Import a refund email or receipt</summary>
 <p>Paste an English message with ₹, INR or Rs amounts, or choose a .txt or .eml file up to 1 MB. Your message stays in this tab. Remove personal details first.</p>
-<input type="file" accept=".txt,.eml" aria-label="Email or text receipt" id="mail">
+<input type="file" accept=".txt,.eml" aria-label="Email or text receipt" id="mail" disabled>
 <textarea id="message" aria-label="Refund message" rows="5" maxlength="30000" spellcheck="false" autocomplete="off" placeholder="Paste your refund confirmation here"></textarea>
-<button id="extract">Extract details</button><button class="quiet" id="example">Try example</button><button class="quiet" id="forget">Clear</button>
+<button id="extract" disabled>Extract details</button><button class="quiet" id="example" disabled>Try example</button><button class="quiet" id="forget">Clear</button>
 <p id="notice" role="status"></p>
 </details>
-<script type="module" src="/import.js"></script>
+<script type="module" src="/import.js?v=2"></script>
 <section id="panel">
 <div class="order"><span class="shop"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 4 14h6l-5 6h14l-5-6h6Z M12 20v3"/></svg></span><div><b>Juniper Supply</b><div class="ref">Order R-104</div></div>
 <select id="scenario" aria-label="Demo case"></select>

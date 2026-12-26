@@ -60,3 +60,4 @@ $('extract').onclick=()=>{
   notice.textContent='Review the suggestions below. The local classifier can make mistakes. Fill in missing fields and enter 0 only if you know there was no credit.';
   notice.scrollIntoView({block:'start'});
 };
+for(const id of ['example','extract','mail'])$(id).disabled=false;
