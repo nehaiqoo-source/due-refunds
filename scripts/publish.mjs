@@ -1,3 +1,4 @@
+import './mail.mjs';
 import {cpSync,readFileSync,writeFileSync,readdirSync,rmSync} from 'node:fs';
 const site=process.argv[2];
 const domains={shopper:'due-refund-check',store:'due-juniper-shop',payment:'due-ledger-bay'};

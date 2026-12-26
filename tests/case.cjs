@@ -20,8 +20,8 @@ const assert=require('node:assert/strict');
       aiTested=true;
       await click(p,live?'Suggest wording with hosted AI':'Suggest wording with local AI');
       await p.locator('#case p').filter({hasText:/suggested wording|original wording/}).waitFor({timeout:20000});
-      assert.match(await p.inputValue('textarea'),/₹1,500.*RF-82.*₹4,999.*₹3,499/);
-      console.log(await p.inputValue('textarea'));
+      assert.match(await p.inputValue('#case textarea'),/₹1,500.*RF-82.*₹4,999.*₹3,499/);
+      console.log(await p.inputValue('#case textarea'));
     }
     const popup=p.waitForEvent('popup');
     await click(p,'Review on Juniper');return popup;

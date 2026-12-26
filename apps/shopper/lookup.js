@@ -1,3 +1,4 @@
+import {route,resetRoute} from './route.js';
 import {activity} from './activity.js?v=2';
 import {present,clearCase} from './case.js?v=2';
 import {read,hosted} from '/shared/read.js';
@@ -59,6 +60,8 @@ function consentEvent(decision,request){
 }
 function readEvent(request,outcome,record){
   const origin=request.action==='read_promise'?store:ledger;
+  route(request.action,outcome==='succeeded'?'Checked':'Failed',
+    (request.order?'Juniper Supply':'Ledger Bay')+' → DUE · '+(request.order||request.refund)+' · '+outcome+' · '+readMode);
   const input={scope,observedAt:observedAt(),actor,origin,request,outcome};
   if(outcome==='succeeded') input.result=record;
   try{
@@ -68,7 +71,10 @@ function readEvent(request,outcome,record){
     // Keep the tested UI flow even if an event cannot be recorded.
   }
 }
+let readMode;
 async function approvedRead(origin,brand,action,args,token){
+  readMode='Browser graph';
+  route(action,"Requesting" ,"DUE → "+brand+" · "+(args.order||args.refund));
   const id=args.order||args.refund;
   const question=action==='read_promise'?'What refund was promised for '+id+'?':'Check credits for '+id;
   try{
@@ -77,6 +83,8 @@ async function approvedRead(origin,brand,action,args,token){
     return outcome.record;
   }catch{
     if(token!==seq) throw Error('Request replaced');
+    readMode='Direct lookup';
+    route(action,'Direct lookup','Graph unavailable · DUE → '+brand);
     activity('Graph did not verify a record; direct lookup fallback',undefined,{observedAt:observedAt(),detail:brand+' · '+id});
     return read(origin,brand,action,args);
   }
@@ -110,6 +118,7 @@ function show(title,detail,next='Start over',decline=''){
   allow.disabled=false;
 }
 function start(){
+  resetRoute();
   seq++;
   clearCase();
   delete document.body.dataset.state;
@@ -137,6 +146,7 @@ deny.onclick=()=>{
   const request=promise
     ? {action:'read_credits',refund:promise.refund}
     : {action:'read_promise',order:current.orderId};
+  route(request.action,'Declined','No request sent');
   consentEvent('denied',request);
   promise ?
     show('Payment not checked','Ledger Bay received no request. The store record alone cannot confirm receipt.') :

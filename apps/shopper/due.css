@@ -122,3 +122,22 @@ html{overflow-x:clip}
 #verify input{max-width:100%}
 #verify [role=status],#calculator output{white-space:pre-line}
 @media(max-width:650px){.art{right:-1%}}
+#inbox{border:1px solid var(--line);border-radius:18px;padding:19px 22px;margin:0 0 20px;background:#151518}
+#inbox summary{cursor:pointer;font-weight:550}
+#inbox summary::after{content:"ON DEVICE";float:right;font:11px monospace;color:var(--accent);margin-top:5px}
+#message{display:block;resize:vertical;margin:14px 0;line-height:1.5}
+#inbox input{max-width:100%}
+#inbox p{font-size:14px}
+#inbox button{padding:12px 15px}
+#inbox+#custom{margin:0 0 24px}
+#route{display:grid;grid-template-columns:1fr .42fr 1fr .42fr 1fr;align-items:center;text-align:center;padding:20px 4%;border-top:1px solid var(--line);font-size:14px}
+#route span{display:block;color:var(--muted);font-size:12px}
+#route i{height:2px;background:var(--line)}
+#route p{grid-column:1/-1;margin:12px 0 0;font:12px/1.5 monospace}
+#route .ok,#route .busy{color:var(--accent)}
+#route i.ok{background:var(--accent)}
+#route i.busy{background:linear-gradient(90deg,transparent,var(--accent),transparent);background-size:200% 100%;animation:signal 1s linear infinite}
+#route i:first-of-type{animation-direction:reverse}
+@keyframes signal{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){#route i.busy{animation:none}}
+@media(max-width:600px){#inbox summary::after{display:none}#route{font-size:12px;grid-template-columns:1fr .18fr 1fr .18fr 1fr}#route span{font-size:11px}}

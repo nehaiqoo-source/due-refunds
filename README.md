@@ -4,6 +4,12 @@ Juniper Supply marked a ₹4,999 refund as complete. Ledger Bay shows only ₹3,
 
 Live demo: [Refund tracker](https://due-refund-check.vercel.app) · [Juniper Supply](https://due-juniper-shop.vercel.app) · [Ledger Bay](https://due-ledger-bay.vercel.app).
 
+## Import an email or text receipt
+
+Open **Import a refund email or receipt** and select **Try example** or paste an English refund message. DUE also accepts .eml and .txt files up to 1 MB with at most 30,000 characters of message text. It ignores attachments. Use one INR amount per line for best results.
+
+Select **Extract details**. A small naive Bayes classifier trained on English transaction labels runs in the browser. It suggests which amounts were promised, credited or pending. A date parser looks for explicit deadlines. Check every field before calculating. Leave the sample tracker separate from personal records. Imported information stays in the tab and cannot create a ticket.
+
 ## Try the demo
 
 All records are fictional. Use sample questions only. DUE never connects to your bank or moves money.
