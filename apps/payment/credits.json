@@ -1,0 +1,5 @@
+{
+  "refund":"RF-82", "currency":"INR", "destination":"card-4242",
+  "asOf":"2026-12-19", "complete":true,
+  "credits":[{"id":"C-17","paise":349900,"status":"settled"}]
+}

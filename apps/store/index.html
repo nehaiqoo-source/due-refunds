@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><link rel="icon" href="data:,"><title>Juniper Supply</title><link rel="stylesheet" href="/shared/theme.css"><link rel="stylesheet" href="/shared/partner.css">
+<meta name=viewport content="width=device-width,initial-scale=1">
+<header>Juniper Supply <small>DEMO STORE</small></header><h1>Refund record</h1><p id="record"></p>
+<script type=module>
+const r=await (await fetch('/order.json',{cache:'no-store'})).json();
+document.querySelector('#record').textContent=[r.order+' · '+r.refund,'₹'+(r.paise/100).toLocaleString('en-IN')+' · '+r.status,'Due '+r.due].join('\n');
+</script>
+
+<section id="desk"><h2>Support desk</h2><div id="case"></div>
+<button id="ack" hidden>Mark under review</button> <button id="clear" hidden>Reset demo case</button></section>
+<script type=module src="/desk.js"></script>
+<form id="assistant">
+<label for="query"><b>Ask Juniper Supply</b></label>
+<input id="query" required maxlength="180" autocomplete="off" value="What refund was promised for R-104?">
+<p>Sample data only. Your question runs on local Qwen. The store can read order R-104 at http://127.0.0.1:4311.</p>
+<button>Allow lookup and ask</button>
+<output aria-live="polite"></output>
+</form>
+<script type="module" src="/shared/assistant.js"></script>

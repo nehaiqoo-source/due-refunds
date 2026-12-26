@@ -1,0 +1,27 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Ledger Bay · Credits</title><link rel="stylesheet" href="/shared/theme.css"><link rel="stylesheet" href="/shared/partner.css">
+
+<header>Ledger Bay <small>DEMO ACCOUNT</small></header>
+<section><small>REFUND CREDITS</small><h1 id="total">Loading…</h1><p id="meta"></p><div id="rows"></div></section>
+<button id="simulate"></button><p>Demo only. No money moves.</p><form id="assistant"><label for="query"><b>Ask Ledger Bay</b></label>
+<input id="query" maxlength="180" required value="Check credits for RF-82">
+<p>Local Qwen can look up one sample refund. No transfers or account access.</p>
+<button>Check credits</button><output aria-live="polite"></output></form>
+<script type=module src="/shared/assistant.js"></script>
+<script type=module>
+import {money,totals} from '/shared/reconcile.js';
+import {ledger,toggleCredit} from './demo.js';
+toggleCredit(document.querySelector('#simulate'));
+try{
+ const data=await ledger();
+ const t=totals(data);
+ document.querySelector('#total').textContent=money(t.settled)+' settled';
+ document.querySelector('#meta').textContent=[data.refund,data.destination,data.asOf,money(t.pending)+' pending'].join(' · ');
+ for(const row of t.rows){
+   const line=document.createElement('article');
+   for(const value of [row.id,row.status,money(row.paise)]){
+     const cell=document.createElement('span');cell.textContent=value;line.append(cell);
+   }
+   document.querySelector('#rows').append(line);
+ }
+}catch{document.querySelector('#total').textContent='Credits unavailable'}
+</script></html>

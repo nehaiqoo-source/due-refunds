@@ -1,0 +1,11 @@
+work/
+research/repos/
+node_modules/
+.env*
+.DS_Store
+archive/
+design/
+research/
+docs/
+.vercel/
+dist/

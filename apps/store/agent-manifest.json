@@ -1,0 +1,76 @@
+{
+  "brand": "Juniper Supply",
+  "networks": [
+    {
+      "name": "juniper",
+      "front_man": "juniper_assistant",
+      "hocon": "./juniper.network.json",
+      "description": "Check the store refund promise for a sample order.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What refund was promised for R-104?",
+        "When is R-104 due?",
+        "Check reference for R-104",
+        "Has my bank credited R-104?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "http://127.0.0.1:11434/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "publisher_funded": true
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "juniper",
+    "front_man": "juniper_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2563eb"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "juniper",
+        "front_man": "juniper_assistant",
+        "aliases": [
+          "juniper",
+          "juniper_assistant"
+        ],
+        "url": "juniper"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "read_promise"
+    ]
+  }
+}

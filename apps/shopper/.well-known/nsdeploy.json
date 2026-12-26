@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "due",
+      "front_man": "due_assistant",
+      "aliases": [
+        "due",
+        "due_assistant"
+      ],
+      "url": "due"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

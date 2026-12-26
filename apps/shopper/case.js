@@ -1,0 +1,130 @@
+import {activity} from './activity.js';
+import {money} from '/shared/reconcile.js';
+const host=document.querySelector('#case');
+const store='http://127.0.0.1:4311';
+let active;
+export function clearCase(){
+  active?.abort();
+  active=new AbortController();
+  host.replaceChildren();
+}
+function add(tag,text){
+  const el=document.createElement(tag);
+  el.textContent=text;
+  host.append(el);
+  return el;
+}
+function button(title,fn){
+  const el=add('button',title);
+  el.onclick=fn;
+  return el;
+}
+function link(title,url){
+  const a=add('a',title);a.href=url;a.target='_blank';a.rel='noopener';
+}
+export function present(r,data,t,recheck,start){
+  clearCase();
+  const signal=active.signal;
+  const evidence=[
+    'Order '+r.order+' · Refund '+r.refund,
+    'Juniper Supply · '+money(r.paise)+' due '+r.dueISO,
+    'Ledger Bay · '+data.asOf+' · '+money(t.settled)+' settled · '+money(t.pending)+' pending',
+    ...t.rows.map(c=>c.id+' · '+c.status+' · '+money(c.paise)),
+    'Unaccounted for · '+money(t.gap)
+  ].join('\n');
+  function track(ticket){
+    clearCase();
+    activity(ticket.id+' · '+ticket.status);
+    add('h2',ticket.id+' · '+ticket.status);
+    add('p','Submitted '+new Date(ticket.created).toLocaleString()+
+      (ticket.updated?'\nUnder review '+new Date(ticket.updated).toLocaleString():'')+
+      (t.gap||t.pending?'\nPayment remains outstanding.':'\nBoth records now match. The store manages ticket closure separately.'));
+    link('View support desk',store);
+    add('span',' · ');
+    link('Open demo ledger','http://127.0.0.1:4312');
+    add('br','');
+    button('Recheck refund',start);
+  }
+  if(r.ticket){track(r.ticket);return}
+  if(!t.overdue||!t.gap)return;
+  button('Verify my case',()=>{
+    host.replaceChildren();
+    activity('Reviewed matching records');
+    add('h2','Evidence for '+r.order);
+    add('p','Refund reference, currency and destination match. Each credit ID counts once.');
+    add('p',evidence);
+    button('Review support request',draft);
+    button('Cancel',start);
+  });
+  function draft(){
+    host.replaceChildren();
+    add('h2','To Juniper Supply support');
+    const text=add('textarea','');
+    text.setAttribute('aria-label','Support message');
+    text.maxLength=900;text.rows=6;
+    text.value='Please trace the missing '+money(t.gap)+' for refund '+r.refund+'. You promised '+money(r.paise)+' by '+r.dueISO+'. Ledger Bay shows '+money(t.settled)+' settled and '+money(t.pending)+' pending. Can you confirm when the balance will arrive?';
+    add('p','Attached summary\n'+evidence);
+    add('p','Only this message and summary go to Juniper. Confirm on the store site to refresh both records and submit.');
+    const note=add('p','');
+    const original=text.value;
+    const rewrite=button('Suggest wording with local AI',async()=>{
+      rewrite.disabled=true;
+      review.disabled=true;
+      const before=text.value;
+      note.textContent='Drafting a closing question with local Qwen…';
+      try{
+        // Only the request for a closing sentence reaches the model.
+        const response=await fetch('http://127.0.0.1:11434/api/generate',{
+          method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(15000),
+          body:JSON.stringify({model:'qwen2.5:1.5b',stream:false,
+            prompt:'Write only one short polite question asking customer support to trace the remaining refund and give an expected arrival date. No numbers, placeholders or greeting.'})
+        });
+        const question=(await response.json()).response.split(/(?<=\?)/)[0].trim().replace(/^Hello, /i,'').replace(/^./,c=>c.toUpperCase()).replace(/^[“"]|[”"]$/g,'');
+        if(!/^[A-Za-z ,’'-]{15,250}\?$/.test(question)||!/refund|balance/i.test(question)) throw Error();
+        if(text.value!==before || before!==original) throw Error();
+        text.value=original.slice(0,original.lastIndexOf('Can you'))+question;
+        note.textContent='Review the suggested wording before continuing.';
+      }catch{note.textContent='Your original wording was kept. You can edit it directly.'}
+      finally{review.disabled=false;}
+    });
+    text.oninput=()=>{rewrite.disabled=text.value!==original};
+    const review=button('Review on Juniper',()=>{
+      if(!text.value.trim()){note.textContent='Enter a message first.';return}
+      const popup=window.open(store+'/confirm.html','_blank','popup,width=600,height=820');
+      if(!popup){note.textContent='Allow the store popup to continue.';return}
+      text.readOnly=true;review.disabled=true;rewrite.disabled=true;
+      note.textContent='Waiting for confirmation on Juniper Supply…';
+      let verifying=false;
+      function cleanup(){
+        clearInterval(watch);
+        removeEventListener('message',receive);
+      }
+      const watch=setInterval(()=>{
+        if(popup.closed){
+          cleanup();
+          note.textContent=verifying?'Check the support desk before retrying.':'Window closed. No confirmation received.';
+          if(!verifying){text.readOnly=false;review.disabled=false}
+        }
+      },400);
+      signal.addEventListener('abort',cleanup,{once:true});
+      async function receive(e){
+        if(e.origin!==store||e.source!==popup)return;
+        if(e.data.type==='ready')popup.postMessage({type:'draft',message:text.value.trim(),evidence},store);
+        if(e.data.type==='cancel'){
+          cleanup();note.textContent='Cancelled. Nothing submitted.';text.readOnly=false;review.disabled=false;
+        }
+        if(e.data.type==='verify'&&!verifying){
+          verifying=true;
+          let ok=false;
+          try{ok=await recheck()}catch{ok=false}
+          if(signal.aborted||popup.closed)return;
+          popup.postMessage({type:ok?'verified':'changed'},store);
+          if(!ok)note.textContent='Records changed or unavailable. Start over to refresh.';
+        }
+        if(e.data.type==='receipt'&&verifying){cleanup();track(e.data)}
+      }
+      addEventListener('message',receive);
+    });
+    button('Cancel',start);
+  }
+}
