@@ -8,13 +8,17 @@ DUE checks both records with your permission. You can ask Juniper to trace the m
 
 ## Check your own refund
 
-Choose [Check my refund](https://due-refund-check.vercel.app/) to compare a refund message with an INR statement. Paste the message or choose a .txt or .eml file. Review the merchant, refund reference, amount and due date. You can enter these yourself.
+Choose [Check my refund](https://due-refund-check.vercel.app/) to compare a refund message with an INR statement. Paste the message or choose a .txt, .eml, PDF, PNG, JPG or WebP file. Review the merchant, refund reference, amount and due date. You can enter these yourself.
 
-Choose a CSV with Date, Description and Credit columns, or a text PDF with a separate credit column or amounts marked CR. Use one account at a time. The reader accepts up to 10 MB, 60 PDF pages and 2,000 detected credits. Scans and password-protected PDFs won’t work.
+You can also add the original purchase invoice. A purchase total can differ from the promised refund, so DUE keeps them separate. For bills and confirmations, the browser runs English OCR on images and scanned pages with no usable text. Use an unlocked PDF of up to five pages or an image up to 10 MB. Check every suggested field, especially digits and dates.
 
-DUE puts likely matches first. Check each one against the original statement. Select only settled credits for this refund, or explicitly confirm that you found none. A gap tells you how much you couldn’t match. A pending payment, an incomplete date range or a misread row can also explain a gap.
+Choose a CSV with Date, Description and Credit columns, or a text PDF with a separate credit column or amounts marked CR. Use one account at a time. The reader accepts up to 10 MB, 60 PDF pages and 2,000 detected credits. Bank statements need selectable text. Scanned or password-protected statements won’t work.
 
-The files stay in the browser. You can download a personal JSON summary or copy an editable message to the store. DUE won’t send it. The personal summary is separate from the demo network’s evidence report. **Clear my data** resets the page. It doesn’t delete downloads or clear your clipboard.
+DUE ranks credits by reference, merchant, amount and proximity to the due date. A partial credit with the right reference ranks above an unrelated transfer for the full amount. DUE flags repeated entries with the same date, amount and description and lets you select one per group. If two identical entries really are separate payments, check with the bank before using this report.
+
+The tests in `tests/bank-layouts.test.mjs` use synthetic rows and PDF column positions inspired by SBI, HDFC, ICICI and Axis layouts. We haven’t verified them against actual exports from these banks. Formats vary. Check each credit against the original statement. Select only settled credits for this refund, or explicitly confirm that you found none. A gap tells you how much you couldn’t match. A pending payment, an incomplete date range or a misread row can also explain a gap.
+
+The files stay in the browser. You can download a PDF report or JSON summary or copy an editable message to the store. DUE won’t send it. The personal summary is separate from the demo network’s evidence report. **Clear my data** resets the page. It doesn’t delete downloads or clear your clipboard.
 
 No provider API key is required for document checks or the default demo agents. The optional external planner needs a server-side key.
 

@@ -8,3 +8,12 @@ for(const [path,name] of [
   ['pdfjs-dist/build/pdf.min.mjs','pdf.js'],['pdfjs-dist/build/pdf.worker.min.mjs','pdf.worker.js'],
   ['pdfjs-dist/LICENSE','pdf-license.txt']
 ])cpSync(new URL('../node_modules/'+path,import.meta.url),new URL(name,dir));
+for(const [path,name] of [
+  ['pdf-lib/dist/pdf-lib.min.js','report-lib.js'],['pdf-lib/LICENSE.md','report-license.txt'],
+  ['tesseract.js/dist/tesseract.min.js','ocr.js'],['tesseract.js/dist/worker.min.js','ocr-worker.js'],
+  ['tesseract.js/dist/worker.min.js.LICENSE.txt','ocr-worker.js.LICENSE.txt'],
+  ['tesseract.js/dist/tesseract.min.js.LICENSE.txt','ocr.js.LICENSE.txt'],
+  ['tesseract.js/LICENSE.md','ocr-license.txt'],['tesseract.js-core/LICENSE','core-license.txt'],
+  ['tesseract.js-core/tesseract-core-lstm.wasm.js','ocr-core.js'],
+  ['@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz','eng.traineddata.gz']
+])cpSync(new URL('../node_modules/'+path,import.meta.url),new URL(name,dir));

@@ -4,17 +4,29 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; img-src data:">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DUE. | Check my refund</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="/shared/theme.css"><link rel="stylesheet" href="/due.css?v=5"><link rel="stylesheet" href="/personal.css?v=2">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/shared/theme.css"><link rel="stylesheet" href="/due.css?v=5"><link rel="stylesheet" href="/personal.css?v=3">
 </head>
 <body>
 <header><a class="logo" href="/">DUE.</a><a class="explore" href="/demo.html">Explore demo</a></header>
 <main>
 <div class="local-tools"><small>ON-DEVICE PROCESSING</small><button class="quiet" id="wipe">Clear my data</button></div>
 <h1>Check your <em>refund.</em></h1>
-<p>Compare one refund email with your statement. DUE reads the files in this tab. It won’t contact your bank or send a complaint.</p>
+<p>Compare a refund confirmation with your bank statement. DUE reads the files in this tab. It won’t contact your bank or send a complaint.</p>
+<ol id="steps" aria-label="Refund review progress"><li>Promise</li><li>Statement</li><li>Review</li><li>Result</li></ol>
+<details id="purchase">
+<summary>Add a bill or invoice <small>OPTIONAL</small></summary>
+<p>Choose a PDF, JPG, PNG or WebP up to 10 MB. PDFs can have up to five pages. We read English text on your device. Check the figures against the original.</p>
+<input type="file" disabled id="invoice" aria-label="Purchase invoice" accept=".pdf,.jpg,.jpeg,.png,.webp">
+<p role="status" id="billStatus"></p>
+<div class="grid">
+<label>Seller<input id="seller" autocomplete="off" maxlength="80"></label>
+<label>Invoice or order ID<input id="number" autocomplete="off" maxlength="60"></label>
+<label>Purchase total (₹)<input id="paid" inputmode="decimal" autocomplete="off"></label>
+</div><p>A bill shows what you paid. Use the refund confirmation below for the amount the store agreed to return.</p>
+<button id="removeBill" class="quiet">Remove bill</button></details>
 <section><h2>1. What did the store promise?</h2>
-<p>Paste an English message or choose a .txt or .eml file up to 1 MB. Remove personal details first. You can also fill in the fields yourself.</p>
-<input id="email" disabled type="file" accept=".eml,.txt" aria-label="Refund email">
+<p>Paste an English message, choose a .txt or .eml file up to 1 MB, or add a screenshot or PDF up to 10 MB and five pages. Remove personal details first. You can also fill in the fields yourself.</p>
+<input id="email" disabled type="file" accept=".eml,.txt,.pdf,.jpg,.jpeg,.png,.webp" aria-label="Refund email">
 <textarea id="source" rows="4" aria-label="Message" maxlength="30000" autocomplete="off" spellcheck="false" placeholder="Paste the store’s refund message"></textarea>
 <button id="extract">Extract details</button>
 <p id="hint" role="status"></p>
@@ -30,7 +42,7 @@
 <p id="notice" role="status"></p>
 <div id="review" hidden>
 <p>Check the dates and amounts against your statement. Select only settled credits for this refund. Suggestions can be wrong. Skip duplicates, reversals and unrelated transfers.</p>
-<div id="rows"></div>
+<p id="rank" role="status"></p><div id="rows"></div>
 <label class="confirm"><input type="checkbox" id="none">I checked the original statement and found no matching credit.</label>
 <label class="confirm"><input type="checkbox" id="confirmed">I checked these credits and the statement period.</label>
 <button id="calculate">Compare amounts</button>
@@ -39,9 +51,9 @@
 <small>YOUR REVIEW</small><h2 id="balance"></h2><p id="summaryText"></p>
 <p>This compares the figures you selected. A gap can mean a pending credit or a missing statement entry. DUE can’t verify the bank’s records.</p>
 <div id="letter"><label>Message to the store<textarea id="draft" rows="6" spellcheck="false"></textarea></label><button id="copy">Copy message</button></div>
-<button id="download">Download report</button>
+<button id="pdfReport">Download PDF report</button><button id="download" class="quiet">Download JSON</button>
 <p id="saved" role="status"></p>
-<p>The report includes the merchant, reference and selected dates and amounts. Keep it private. Clearing this tab won’t delete downloaded files.</p>
+<p>Reports include your refund details, optional invoice details and selected credit dates and amounts. Keep it private. Clearing this tab won’t delete downloaded files.</p>
 </section>
 </main>
-<script src="/mime/csv.js"></script><script type="module" src="/personal.js"></script></body></html>
+<script src="/mime/csv.js"></script><script type="module" src="/personal.js?v=3"></script></body></html>

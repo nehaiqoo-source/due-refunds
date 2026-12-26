@@ -1,13 +1,25 @@
+import {scan,invoiceFields} from './documents.js';
 import {extract} from './extract.js';
-import {paise,matchReason,promiseDetails} from './statement.js';
+import {paise,rankCredits,promiseDetails} from './statement.js';
 import {email,readStatement} from './files.js';
 const $=id=>document.getElementById(id);
 const val=id=>$(id).value.trim();
 const money=n=>'₹'+(n/100).toLocaleString('en-IN',{maximumFractionDigits:2});
 const fields=['merchant','reference','amount','deadline'];
 let credits=[],report,mailSeq=0,bankSeq=0;
+let mailJob,billJob;
+const billKeys=['seller','number','paid'];
+function progress(){
+  const ready=val('merchant')&&paise(val('amount'));
+  const step=report?3:!ready?0:credits.length?2:1;
+  document.querySelectorAll('#steps li').forEach((li,i)=>{
+    li.classList.toggle('done',i<step);
+    if(i===step)li.setAttribute('aria-current','step');
+    else li.removeAttribute('aria-current');
+  });
+}
 function invalidate(){
-  report=null;
+  report=null;progress();
   $('report').hidden=true;
   $('confirmed').checked=false;
   $('draft').value=$('saved').textContent=$('summaryText').textContent=$('balance').textContent='';
@@ -17,14 +29,22 @@ function render(){
   $('none').checked=false;
   $('rows').replaceChildren();
   $('review').hidden=!credits.length;
-  const order=['Reference match','Merchant match','Same amount',''];
-  const list=credits.map((row,id)=>({row,id,why:matchReason(row,val('merchant'),val('reference'),paise(val('amount')))}));
-  list.sort((a,b)=>order.indexOf(a.why)-order.indexOf(b.why));
-  for(const {row,id,why} of list){
+  const list=rankCredits(credits,val('merchant'),val('reference'),paise(val('amount')),val('deadline'));
+  const groups=new Map();
+  const likely=list.filter(x=>x.likely&&!x.duplicate).length;
+  $('rank').textContent=likely?likely+' with a matching reference or merchant. Review before selecting.':'No reference or merchant match. An identical amount alone can be a coincidence.';
+  for(const {row,id,why,signature} of list){
     const label=document.createElement('label'),box=document.createElement('input');
     box.type='checkbox';
     box.value=id;
-    box.onchange=()=>{invalidate();$('none').checked=false};
+    if(!groups.has(signature))groups.set(signature,[]);
+    const group=groups.get(signature);
+    group.push(box);
+    if(group.length>1)$('rank').textContent='Possible duplicates found. You can select one entry from each identical group. Check the original before relying on the total.';
+    box.onchange=()=>{
+      invalidate();$('none').checked=false;
+      if(box.checked)for(const other of group)if(other!==box)other.checked=false;
+    };
     const detail=document.createElement('span'),sum=document.createElement('b');
     detail.textContent=[why,row.date,row.page?'Page '+row.page:'Row '+row.line].filter(Boolean).join(' · ')+'\n'+row.description;
     sum.textContent=money(row.amount);
@@ -38,28 +58,31 @@ function resetPromise(){
   render();
 }
 for(const id of fields)$(id).oninput=render;
-$('source').oninput=()=>{mailSeq++;$('email').value='';resetPromise()};
+$('source').oninput=()=>{mailSeq++;mailJob?.abort();$('email').value='';resetPromise()};
 $('email').onchange=async()=>{
+  mailJob?.abort();
+  mailJob=new AbortController();
   const file=$('email').files[0],seq=++mailSeq;
   resetPromise();
   $('source').value='';
   if(!file)return;
   $('hint').textContent='Reading email…';
   try{
-    const text=await email(file);
+    const text=/\.(txt|eml)$/i.test(file.name)?await email(file):
+      await scan(file,msg=>{if(seq===mailSeq)$('hint').textContent=msg},mailJob.signal);
     if(seq!==mailSeq)return;
     if(!text.trim()||text.length>30000||text.includes('\0'))throw Error();
     $('source').value=text;
     $('hint').textContent='Check the message, then select Extract details.';
-  }catch{if(seq===mailSeq)$('hint').textContent='Couldn’t read the message. Paste the refund details instead.'}
+  }catch{if(seq===mailSeq)$('hint').textContent='Couldn’t read this document. Paste the refund details or enter them manually.'}
 };
 $('extract').onclick=()=>{
   const text=val('source');
-  if(!text){$('hint').textContent='Paste a message or choose an email first.';return}
+  if(!text){$('hint').textContent='Paste the message or choose a refund document first.';return}
   const {promised,due}=extract(text);
   const details={...promiseDetails(text),amount:promised,deadline:due};
   fields.forEach(id=>$(id).value=details[id]);
-  $('hint').textContent='Check each suggestion against your email. Fill in anything missing.';
+  $('hint').textContent='Check each suggestion against your refund confirmation. Fill in anything missing.';
   render();
 };
 $('statement').onchange=async()=>{
@@ -86,6 +109,9 @@ $('none').onchange=()=>{
 };
 $('confirmed').onchange=()=>{if(!$('confirmed').checked)invalidate()};
 $('calculate').onclick=()=>{
+  if(val('paid')&&!paise(val('paid'))){
+    $('purchase').open=true;$('paid').focus();$('billStatus').textContent='Check the purchase total or leave it empty.';return;
+  }
   const merchant=val('merchant'),reference=val('reference'),promised=paise(val('amount')),due=val('deadline');
   if(!merchant||!promised){$('hint').textContent='Enter the merchant and a positive INR amount.';$(merchant?'amount':'merchant').focus();return}
   if(!$('confirmed').checked){$('notice').textContent='Review the credits and confirm the statement period first.';$('confirmed').focus();return}
@@ -103,9 +129,13 @@ $('calculate').onclick=()=>{
   $('balance').textContent=status;
   $('summaryText').textContent=merchant+' · '+money(promised)+' promised · '+money(received)+' selected'+(gap<0?'\nThe selected credits exceed the promise. Check for duplicates or unrelated payments.':'');
   $('letter').hidden=gap<=0;
-  $('download').hidden=gap<0;
+  $('pdfReport').hidden=$('download').hidden=gap<0;
   $('draft').value=gap>0?'Hello '+merchant+',\n\nI’m checking a '+money(promised)+' refund'+(reference?' (reference '+reference+')':'')+(due?' due on '+due:'')+'. I could match '+money(received)+' in my statement. Could you confirm the status of the remaining '+money(gap)+' and share the payment reference?\n\nThank you.':'';
-  report=gap<0?null:{source:'User-selected statement entries. Not verified by a bank.',currency:'INR',reviewedOn:today,merchant,reference,due,promisedPaise:promised,selectedPaise:received,unmatchedPaise:gap,credits:selected.map(({date,amount,line,page})=>({date,amountPaise:amount,line,page}))};
+  report=gap<0?null:{source:'User-selected statement entries. Not verified by a bank.',invoice:invoiceData(),currency:'INR',reviewedOn:today,merchant,reference,due,promisedPaise:promised,selectedPaise:received,unmatchedPaise:gap,credits:selected.map(({date,amount,line,page})=>({date,amountPaise:amount,line,page}))};
+  progress();
+  if(report?.invoice?.paidPaise&&report.invoice.paidPaise!==promised){
+    $('summaryText').textContent+='\nThe purchase total was '+money(report.invoice.paidPaise)+'. We used the promised refund for this comparison.';
+  }
   $('report').scrollIntoView();
 };
 $('copy').onclick=async()=>{
@@ -121,7 +151,7 @@ $('download').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(link.href),2000);
 };
 function wipe(){
-  mailSeq++;bankSeq++;
+  mailSeq++;bankSeq++;mailJob?.abort();removeBill();
   credits=[];
   for(const id of ['source','email','statement'])$(id).value='';
   $('notice').textContent='';
@@ -132,3 +162,53 @@ window.addEventListener('pagehide',wipe);
 
 $('email').disabled=false;
 $('statement').disabled=false;
+
+function invoiceData(){
+  if(!billKeys.some(val))return undefined;
+  return {seller:val('seller'),number:val('number'),paidPaise:paise(val('paid'))||null};
+}
+function removeBill(){
+  billJob?.abort();
+  $('invoice').value=$('billStatus').textContent='';
+  for(const id of billKeys)$(id).value='';
+  invalidate();
+}
+$('removeBill').onclick=removeBill;
+for(const id of billKeys)$(id).oninput=()=>{billJob?.abort();invalidate()};
+$('invoice').onchange=async()=>{
+  const file=$('invoice').files[0];
+  billJob?.abort();
+  const job=billJob=new AbortController();
+  for(const id of billKeys)$(id).value='';
+  invalidate();
+  if(!file)return;
+  const status=msg=>{if(!job.signal.aborted)$('billStatus').textContent=msg};
+  status('Reading your invoice…');
+  try{
+    const text=await scan(file,status,job.signal);
+    if(!text.trim())throw Error();
+    if(job.signal.aborted)return;
+    const fields=invoiceFields(text);
+    for(const id of billKeys)$(id).value=fields[id];
+    invalidate();
+    status(invoiceData()?'Check these suggestions before continuing. Fill in any missing details.':'No clear invoice fields found. Enter the details below.');
+  }catch{status('Couldn’t read this bill. Try an unlocked PDF or a clearer image, or enter the details yourself.')}
+};
+$('invoice').disabled=false;
+$('pdfReport').onclick=async()=>{
+  const data=report;
+  if(!data)return;
+  $('pdfReport').disabled=true;
+  try{
+    const {makeReport}=await import('./report.js');
+    const bytes=await makeReport(data);
+    if(data!==report)return;
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+    link.download='DUE-refund-review.pdf';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+  }catch{if(data===report)$('saved').textContent='Couldn’t create the PDF. Download the JSON report instead.'}
+  finally{$('pdfReport').disabled=false}
+};
+progress();

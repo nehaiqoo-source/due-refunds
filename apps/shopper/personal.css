@@ -20,3 +20,15 @@ input[type=checkbox]{flex:none;width:19px;height:19px;accent-color:var(--gold);m
 .local-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .local-tools #wipe{padding:10px 0;margin:0}
 @media(max-width:480px){.local-tools small{font-size:10px;letter-spacing:1px}.explore{padding:9px 14px}}
+#steps{display:flex;list-style:none;padding:0;gap:6px;margin:32px 0 24px;counter-reset:step}
+#steps li{flex:1;color:var(--muted);font-size:13px}
+#steps li:before{content:"";display:block;height:3px;border-radius:10px;background:#ffffff24;margin-bottom:10px;transition:background .3s}
+#steps li.done:before{background:var(--accent)}
+#steps li[aria-current]:before{background:var(--gold);box-shadow:0 0 10px #f6cd8a55}
+#steps li[aria-current],#rank,#billStatus{color:var(--gold)}
+#purchase{padding:19px;border:1px solid var(--line);border-radius:16px;background:#171614}
+#purchase summary{cursor:pointer;font-weight:550}
+#purchase small{float:right;line-height:24px}
+#rows label:has(:checked){background:#ade8ca0d}
+#rows label{cursor:pointer}
+@media(max-width:440px){#steps li{font-size:11px}#purchase small{font-size:9px;letter-spacing:.04em}}
