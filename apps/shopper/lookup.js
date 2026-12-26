@@ -1,4 +1,4 @@
-import {route,resetRoute} from './route.js';
+import {route,resetRoute} from './route.js?v=2';
 import {activity} from './activity.js?v=2';
 import {present,clearCase} from './case.js?v=2';
 import {read,hosted} from '/shared/read.js';
@@ -58,10 +58,10 @@ function consentEvent(decision,request){
     // Keep the tested UI flow even if an event cannot be recorded.
   }
 }
-function readEvent(request,outcome,record){
+function readEvent(request,outcome,record,amount){
   const origin=request.action==='read_promise'?store:ledger;
   route(request.action,outcome==='succeeded'?'Checked':'Failed',
-    (request.order?'Juniper Supply':'Ledger Bay')+' → DUE · '+(request.order||request.refund)+' · '+outcome+' · '+readMode);
+    (request.order?'Juniper Supply':'Ledger Bay')+' → DUE · '+(request.order||request.refund)+' · '+outcome+' · '+readMode,amount);
   const input={scope,observedAt:observedAt(),actor,origin,request,outcome};
   if(outcome==='succeeded') input.result=record;
   try{
@@ -169,7 +169,7 @@ async function lookup(){
       if(!validPromise(r,chosen.orderId)) throw Error('Invalid promise');
       const clean=validatePromiseRecord(r);
       promiseRecord=clean;
-      readEvent(request,'succeeded',clean);
+      readEvent(request,'succeeded',clean,money(r.paise));
     }catch{
       if(token!==seq)return;
       readEvent(request,'failed');
@@ -195,7 +195,7 @@ async function lookup(){
     t=compare(p,data);
     ledgerRecord=validateLedgerRecord(data);
     facts=validateEvidenceFacts({promise:promiseRecord,ledger:ledgerRecord});
-    readEvent(request,'succeeded',ledgerRecord);
+    readEvent(request,'succeeded',ledgerRecord,money(t.settled));
   }catch{
     if(token!==seq)return;
     readEvent(request,data&&data.complete===false?'unavailable':'failed');

@@ -130,14 +130,72 @@ html{overflow-x:clip}
 #inbox p{font-size:14px}
 #inbox button{padding:12px 15px}
 #inbox+#custom{margin:0 0 24px}
-#route{display:grid;grid-template-columns:1fr .42fr 1fr .42fr 1fr;align-items:center;text-align:center;padding:20px 4%;border-top:1px solid var(--line);font-size:14px}
-#route span{display:block;color:var(--muted);font-size:12px}
-#route i{height:2px;background:var(--line)}
-#route p{grid-column:1/-1;margin:12px 0 0;font:12px/1.5 monospace}
-#route .ok,#route .busy{color:var(--accent)}
-#route i.ok{background:var(--accent)}
-#route i.busy{background:linear-gradient(90deg,transparent,var(--accent),transparent);background-size:200% 100%;animation:signal 1s linear infinite}
-#route i:first-of-type{animation-direction:reverse}
-@keyframes signal{to{background-position:-200% 0}}
-@media(prefers-reduced-motion:reduce){#route i.busy{animation:none}}
-@media(max-width:600px){#inbox summary::after{display:none}#route{font-size:12px;grid-template-columns:1fr .18fr 1fr .18fr 1fr}#route span{font-size:11px}}
+/* Brushed metal and warm light */
+:root{--gold:#efd4a1;--line:#f8e5bd21;--accent:#ade8ca}
+body{background:radial-gradient(ellipse 46% 390px at 71% 245px,#382e22 0,#191815 46%,transparent 100%),#090909}
+header{border-color:#ffffff16}
+.logo,.copy small,.star{color:var(--gold)}
+.demo{background:#ffffff05}
+.hero{padding:clamp(30px,3.1vw,52px) 0}
+h1{font-weight:570;letter-spacing:-.065em}
+em{color:var(--gold);background:linear-gradient(115deg,#bf995e,#fff2d6 46%,#d8b578);background-clip:text;-webkit-text-fill-color:transparent}
+.art{filter:sepia(.7) saturate(1.45)}
+.art:before{content:"";position:absolute;width:78%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#fff6 0 .22deg,transparent .3deg 3deg);mask:radial-gradient(closest-side,transparent 93%,#000 94% 96%,transparent 97%);transform:rotate(-18deg) scaleY(.81)}
+.orbit{border-color:#fff5}
+.second{border-style:solid;opacity:.34}
+.face:after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 41%,#ffffff33 49%,transparent 56%) 100% 0/320% 100%;animation:glint 8s ease-in-out infinite}
+@keyframes glint{0%,65%{background-position:100% 0}90%,100%{background-position:0 0}}
+#inbox{background:linear-gradient(112deg,#201f1c,#101010);border-radius:14px;padding:0}
+#inbox[open]{padding:0 20px 10px}
+#inbox summary{display:flex;align-items:center;gap:12px;padding:17px 22px;font-size:15px}
+#inbox[open] summary{padding-inline:2px}
+#inbox summary::-webkit-details-marker{display:none}
+#inbox summary svg{color:var(--gold);flex:none}
+#inbox summary:after{content:"ON DEVICE   ＋";white-space:pre;margin:0 0 0 auto;letter-spacing:.09em;color:var(--gold)}
+#inbox[open] summary:after{content:"−"}
+#panel{background:linear-gradient(145deg,#1d1d1d,#111 48%,#151515);border:1px solid #ffffff21;box-shadow:inset 0 1px #fff1,0 20px 65px #0006}
+#scenario{max-width:280px}
+#allow,#extract,#calculator button:first-child,#assistant button{background:linear-gradient(165deg,#fff2d7,#e3bc81);box-shadow:inset 0 1px white,0 4px 14px #0005}
+#route{display:grid;grid-template-columns:1fr .8fr 1fr .8fr 1fr;align-items:start;text-align:center;padding:26px 5% 18px;border-bottom:1px solid var(--line);font-size:14px;background:radial-gradient(ellipse 25% 80% at 50% 30%,#eed49c0e,transparent)}
+#route strong{position:relative;display:grid;place-items:center;width:52px;height:52px;margin:0 auto 10px;border-radius:17px;border:1px solid #ffffff38;background:linear-gradient(145deg,#383838,#141414);box-shadow:inset 0 1px #fff2,0 6px 10px #0005;font:900 24px Arial;letter-spacing:-2px}
+#route div:nth-child(3) strong{color:#261b0a;background:linear-gradient(135deg,#af894b,#fff7df,#c89951);border-color:#ffe8b8;box-shadow:0 0 0 5px #ffdc9712,0 0 32px #f6c06d25}
+#route span{display:block;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#route p{grid-column:1/-1;margin:15px 0 0;font:12px/1.5 ui-monospace,monospace}
+#route i{position:relative;height:1px;margin:26px -28% 0;background:repeating-linear-gradient(90deg,#fff4 0 4px,transparent 4px 9px)}
+#route i:first-of-type{transform:scaleX(-1)}
+#route i.busy,#route i.ok{background:currentColor}
+#route i.busy,.busy span{color:var(--gold)}
+#route i.ok,#route .ok span{color:var(--accent)}
+#route .stopped span{color:#ffb695}
+#route .ok strong:after{content:"✓";position:absolute;bottom:-3px;right:-6px;border:2px solid #131313;border-radius:50%;width:16px;background:var(--accent);color:#112e20;font:700 11px/16px Arial;letter-spacing:0}
+#route i.busy:before,#route i.ok:before{content:"";position:absolute;top:-3px;left:0;width:7px;height:7px;background:currentColor;border-radius:50%;box-shadow:0 0 12px 3px currentColor;animation:packet .95s ease-in-out infinite}
+#route i.ok:before{animation:packet .55s ease-out reverse both}
+@keyframes packet{from{left:0}to{left:96%}}
+#route i.ok:after{content:"";position:absolute;left:0;top:-4px;width:8px;height:8px;border:solid currentColor;border-width:0 0 1px 1px;transform:rotate(45deg)}
+@media(max-width:650px){
+  body{background:radial-gradient(ellipse 50% 190px at 78% 210px,#30271d,transparent),#090909}
+  #scenario{max-width:100%}
+  #inbox summary{font-size:13px;gap:8px;padding:15px 12px}
+  #inbox summary:after{content:"+";display:block;font-size:17px}
+  #route{grid-template-columns:1fr .28fr 1fr .28fr 1fr;padding:20px 0 14px;font-size:12px}
+  #route strong{width:41px;height:41px;border-radius:13px;font-size:20px}
+  #route i{margin:20px -55% 0}
+  #route span,#route p{font-size:11px}
+  #route b{display:block;font-size:clamp(10px,2.9vw,13px);letter-spacing:-.025em}
+  #route p{margin-top:10px}
+}
+.jump{display:inline-flex;gap:12px;align-items:center;margin-top:19px;font-size:14px;font-weight:550;color:var(--gold);text-decoration:none}
+.jump span{font-size:18px;transition:transform .2s}
+.jump:hover span{transform:translateY(4px)}
+.started .jump{display:none}
+#panel{scroll-margin-top:16px}
+@media(max-height:890px) and (min-width:851px){
+  header{height:76px}
+  .hero{padding:24px 0}
+  h1{font-size:clamp(68px,6.6vw,88px);margin:14px 0}
+  .art{width:87%;justify-self:center}
+  .order{padding:16px 0}
+  #route{padding-block:19px 14px}
+  .jump{margin-top:12px}
+}
+@media(max-width:650px){.jump{margin-top:12px;font-size:13px}}

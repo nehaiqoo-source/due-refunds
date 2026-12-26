@@ -34,6 +34,10 @@ const assert=require('node:assert/strict');
     await p.click('#allow');
     await p.waitForSelector('#route i.ok:last-of-type');
     assert.match(await p.innerText('#route'),/Compared/);
+    const route=await p.innerText('#route');
+    assert.match(route,/₹4,999 promised/);
+    assert.match(route,/₹3,499 settled/);
+    assert.match(route,/\d+ ms/);
     assert.deepEqual(errors,[]);
     console.log('PASS pasted message, TXT, HTML email, mobile, consent and live agent states');
   }finally{await browser.close()}
