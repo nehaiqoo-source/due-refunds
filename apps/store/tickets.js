@@ -8,32 +8,15 @@ function pair(order=DEFAULT,refund){
   if(record.order!==order || (refund && record.refund!==refund)) throw Error('Unknown case');
   return record;
 }
-export function ticketKey(order=DEFAULT,refund){
-  const record=pair(order,refund);
-  return record.order===DEFAULT ?
-    'juniper.case.'+record.order :
-    'juniper.case.'+record.order+'.'+record.refund;
-}
-export function ticket(order=DEFAULT,refund){
-  return JSON.parse(localStorage.getItem(ticketKey(order,refund))||'null');
-}
-export function saveTicket(order=DEFAULT,refund,change){
-  if(typeof order==='function'){change=order;order=DEFAULT;refund=undefined;}
-  else if(typeof refund==='function'){change=refund;refund=undefined;}
-  const key=ticketKey(order,refund);
-  return navigator.locks.request(key,()=>{
-    const next=change(ticket(order,refund));
-    if(next) localStorage.setItem(key,JSON.stringify(next));
-    else localStorage.removeItem(key);
-    return next;
-  });
-}
 function sessionId(){
   let id=localStorage.getItem(SESSION_KEY);
   if(!UUID.test(id||'')){id=crypto.randomUUID();localStorage.setItem(SESSION_KEY,id);}
   return id;
 }
 async function caseAPI(payload){
+  if(hosted && location.hash.startsWith('#review=')){
+    payload.review_key=location.hash.slice(8);
+  }
   const response=await fetch('/api/demo/case',{
     method:'POST',cache:'no-store',
     headers:{'Content-Type':'application/json'},
@@ -52,14 +35,13 @@ function fromAPI(record){
     id:record.case_id,status:record.status,
     created:record.created_at,updated:record.updated_at,
     message:record.message,evidence:record.evidence,
-    revision:record.revision,request_id:record.request_id,
+    reviewKey:record.review_key,revision:record.revision,request_id:record.request_id,
     snapshot_digest:record.snapshot_digest
   }:null;
 }
 export function isHosted(){return hosted;}
 export async function loadTicket(order=DEFAULT,refund){
   pair(order,refund);
-  if(hosted) return ticket(order,refund);
   const data=await caseAPI({action:'read',order});
   return fromAPI(data.case);
 }

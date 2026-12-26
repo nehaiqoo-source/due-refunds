@@ -1,45 +1,47 @@
-import {ticket,saveTicket,loadTicket,updateTicketStatus,resetTicket,isHosted} from './tickets.js?v=3';
+import {loadTicket,updateTicketStatus,resetTicket,isHosted} from './tickets.js?v=3';
 const view=document.querySelector('#case'),ack=document.querySelector('#ack'),clear=document.querySelector('#clear');
 const query=new URLSearchParams(location.search);
 const order=query.get('order')||'R-104', refund=query.get('refund')||undefined;
-const hosted=isHosted();
-if(hosted){
-  const notice=document.createElement('p');
-  notice.id='case-mode';
-  notice.textContent='Hosted preview: sample tickets stay in this browser only, not a shared database.';
-  view.before(notice);
-}
-async function read(){
-  try{return hosted?ticket(order,refund):await loadTicket(order,refund)}catch{return null}
-}
-async function render(){
-  const t=await read();
-  view.style.whiteSpace='pre-wrap';
-  view.style.overflowWrap='anywhere';
-  view.textContent=t?[t.id+' · '+t.status,t.message,t.evidence].join('\n\n'):'No ticket for '+order+'.';
-  ack.hidden=!t||t.status!=='Open';
-  clear.hidden=!t;
-}
-ack.onclick=async()=>{
+const guest=isHosted()&&location.hash.startsWith('#review=');
+const share=document.createElement('button'),note=document.createElement('p');
+share.textContent='Copy review link';
+clear.after(share,note);
+let current,busy=false;
+async function render(change){
+  if(busy)return;
+  busy=true;
+  ack.disabled=clear.disabled=share.disabled=true;
   try{
-    if(hosted){
-      await saveTicket(order,refund,t=>t&&{...t,status:'Under review',updated:new Date().toISOString()});
-    }else{
-      const t=await read();
-      if(t&&t.status==='Open') await updateTicketStatus(order,refund,t.id,'Under review',t.revision);
-    }
-  }catch{}
-  await render();
-};
-clear.onclick=async()=>{
-  if(confirm(hosted?'Remove this browser’s sample support ticket?':'Reset this local demo sample case?')){
-    try{
-      if(hosted) await saveTicket(order,refund,()=>null);
-      else await resetTicket(order,refund);
-    }catch{}
+    if(change)await change();
+    const t=await loadTicket(order,refund);
+    current=t;
+    view.style.whiteSpace='pre-wrap';
+    view.style.overflowWrap='anywhere';
+    view.textContent=t?[t.id+' · '+t.status,t.message,t.evidence].join('\n\n'):
+      guest?'This review link is no longer active.':'No ticket for '+order+'.';
+    ack.hidden=!t||t.status!=='Open';
+    clear.hidden=!t||guest;
+    share.hidden=!t?.reviewKey||guest;
+    note.textContent=guest?'Review access only. You can read this request and mark it under review.':
+      !share.hidden?'Anyone with this link can read this ticket and mark it under review. Resetting the case revokes the link.':'';
+  }catch{
+    note.textContent='Could not refresh the case. Reload to retry.';
+  }finally{
+    busy=false;
+    ack.disabled=clear.disabled=share.disabled=false;
   }
-  await render();
+}
+share.onclick=async()=>{
+  const url=new URL(location.href);
+  url.hash='review='+current.reviewKey;
+  try{await navigator.clipboard.writeText(url.href);note.textContent='Review link copied. Share only with your reviewer.'}
+  catch{prompt('Copy this private review link',url.href)}
 };
-addEventListener('storage',()=>{if(hosted) render()});
-if(!hosted) addEventListener('focus',()=>{render()});
+ack.onclick=()=>render(()=>updateTicketStatus(order,refund,current.id,'Under review',current.revision));
+clear.onclick=()=>{
+  if(confirm('Reset the sample case and revoke its review link?'))render(()=>resetTicket(order,refund));
+};
+ack.hidden=clear.hidden=share.hidden=true;
+addEventListener('focus',()=>render());
+addEventListener('hashchange',()=>location.reload());
 render();

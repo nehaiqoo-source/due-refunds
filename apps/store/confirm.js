@@ -1,5 +1,5 @@
 import {read,hosted} from '/shared/read.js';
-import {saveTicket,createTicket,snapshotFor} from './tickets.js?v=3';
+import {createTicket,snapshotFor} from './tickets.js?v=3';
 const due='http://127.0.0.1:4310';
 const send=document.querySelector('#send'),cancel=document.querySelector('#cancel'),state=document.querySelector('#state');
 const desk=document.querySelector('#desk');
@@ -15,7 +15,7 @@ function wireDesk(){
 if(hosted){
   const notice=document.createElement('p');
   notice.id='case-mode';
-  notice.textContent='Hosted preview: sample tickets stay in this browser only, not a shared database.';
+  notice.textContent='Use fictional details only. Juniper stores this sample request in its hosted database.';
   state.before(notice);
 }
 cancel.onclick=()=>{notify('cancel');window.close()};
@@ -23,13 +23,13 @@ addEventListener('message',async e=>{
   if(!opener||e.source!==opener||e.origin!==due)return;
   if(e.data.type==='draft'&&!draft){
     draft=e.data;
-    if(!hosted) snapshot=snapshotFor(draft.order||'R-104',draft.refund||'RF-82')
+    snapshot=snapshotFor(draft.order||'R-104',draft.refund||'RF-82')
       .then(value=>({value}),error=>({error}));
     wireDesk();
     document.querySelector('#message').textContent=draft.message;
     document.querySelector('#evidence').textContent=draft.evidence;
     state.textContent=hosted?
-      'Confirm to recheck both sources and store this sample ticket in this browser only.':
+      'Confirm to recheck both sources and store this sample ticket in the demo database.':
       'Confirm to recheck both sources and store this sample ticket on the local demo case server.';
     send.disabled=false;
   }
@@ -41,19 +41,9 @@ addEventListener('message',async e=>{
   }
   cancel.disabled=true;
   try{
-    let t;
-    if(hosted){
-      t=await saveTicket(draft.order||'R-104',draft.refund||'RF-82',existing=>existing||{
-        id:'JS-'+crypto.randomUUID().slice(0,8).toUpperCase(),status:'Open',
-        created:new Date().toISOString(),message:draft.message,evidence:draft.evidence
-      });
-    }else{
-      const result=await snapshot;
-      if(result?.error) throw result.error;
-      const snap=result?.value;
-      if(!snap) throw Object.assign(Error('Local sample snapshot unavailable'),{code:'snapshot_unavailable'});
-      t=await createTicket(draft.order||'R-104',draft.refund||'RF-82',draft,snap);
-    }
+    const result=await snapshot;
+    if(result?.error) throw result.error;
+    const t=await createTicket(draft.order,draft.refund,draft,result.value);
     state.textContent='Case '+t.id+' · '+t.status+'. The refund still needs verification.';
     send.hidden=cancel.hidden=true;
     document.querySelector('#desk').hidden=false;

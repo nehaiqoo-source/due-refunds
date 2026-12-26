@@ -1,5 +1,5 @@
 import {orderFor} from '/shared/scenarios.js';
-import {ticket,loadTicket,isHosted} from '../tickets.js?v=3';
+import {loadTicket} from '../tickets.js?v=3';
 export function registerActions(actions) {
   actions.register({
     name:'read_promise', description:'Look up a refund. Choose focus based on the question.',
@@ -25,7 +25,7 @@ export function registerActions(actions) {
            r.originalPaise-r.deductionPaise!==r.paise)
           throw Error('Invalid deduction');
       }
-      const t=isHosted()?ticket(r.order,r.refund):await loadTicket(r.order,r.refund);
+      const t=await loadTicket(r.order,r.refund);
       return {...r,focus,ticket:t?{id:t.id,status:t.status,created:t.created,updated:t.updated}:null};
     }
   });

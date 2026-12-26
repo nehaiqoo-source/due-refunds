@@ -2,13 +2,13 @@
 
 Juniper Supply marked a ₹4,999 refund as complete. Ledger Bay shows only ₹3,499. DUE helps you check the ₹1,500 difference, ask the store to trace it, and see when the rest arrives.
 
-Previously deployed baseline: [Refund tracker](https://due-refund-check.vercel.app) · [Juniper Supply](https://due-juniper-shop.vercel.app) · [Ledger Bay](https://due-ledger-bay.vercel.app). The V2 changes in this working copy have not been deployed yet.
+Live demo: [Refund tracker](https://due-refund-check.vercel.app) · [Juniper Supply](https://due-juniper-shop.vercel.app) · [Ledger Bay](https://due-ledger-bay.vercel.app).
 
 ## Try the demo
 
 All records are fictional. Use sample questions only. DUE never connects to your bank or moves money.
 
-Keep all three sites in the same browser profile and allow popups. Locally, support cases are stored in a session-scoped SQLite database. The hosted preview uses browser-only ticket storage until a hosted database is configured.
+Keep all three sites in the same browser profile and allow popups. Locally, support cases are stored in a session-scoped SQLite database. Juniper stores hosted cases in Neon PostgreSQL. Configure DATABASE_URL on the store project. The owner session stays in the browser. Select **Copy review link** on the support desk to let a second browser read one ticket and mark it under review. Anyone with the link has this access until you reset the case. Ledger credits remain browser-specific.
 
 1. Open the refund tracker and choose a sample case. Approve the store lookup, then the payment lookup.
    The browser executes the declared DUE network to call its named peers; if the graph cannot verify a receipt, DUE labels its direct-read fallback. Activity shows actual consent, read outcomes and graph receipts.
@@ -40,7 +40,7 @@ Run `node tests/case.cjs --live` to test the deployed sites in an isolated Chrom
 
 Three Vercel projects build from this repository. Run `node scripts/publish.mjs` with `shopper`, `store` or `payment` as the argument. Each build writes one site to `dist`, rewriting the local MiniLM router (`http://127.0.0.1:4313/v1`) to that site's hosted `/api` endpoint and the optional wording feature to `/api/generate`. For a different deployment, update the domains in `scripts/publish.mjs` and `vercel.json`.
 
-MiniLM classifies which refund field to read; the browser executes the graph and DUE calculates balances directly from the returned records. An optional server-side OpenAI-compatible planner is available via `DUE_AGENT_LLM_ENDPOINT=https://api.openai.com/v1`, `DUE_AGENT_LLM_MODEL` and `DUE_AGENT_LLM_API_KEY`. It is disabled by default; no live external model or hosted database is verified for V2. Never put a private API key in client scripts, manifests, or Git. The local router never makes paid model calls.
+MiniLM classifies which refund field to read; the browser executes the graph and DUE calculates balances directly from the returned records. An optional server-side OpenAI-compatible planner is available via `DUE_AGENT_LLM_ENDPOINT=https://api.openai.com/v1`, `DUE_AGENT_LLM_MODEL` and `DUE_AGENT_LLM_API_KEY`. The optional external planner is disabled by default. Never put a private API key in client scripts, manifests, or Git. The local router never makes paid model calls.
 
 The browser runtime in `runtime/` and build tools in `vendor/` come from [Cognizant's agentic-web](https://github.com/cognizant-ai-labs/agentic-web/tree/2775370b561495317472a1edaf879d1dbf28f353) under their included licenses.
 
