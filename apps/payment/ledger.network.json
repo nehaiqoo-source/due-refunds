@@ -9,7 +9,7 @@
     ]
   },
   "llm_config": {
-    "model_name": "qwen2.5:1.5b"
+    "model_name": "all-MiniLM-L6-v2"
   },
   "max_steps": 5,
   "tools": [

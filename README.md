@@ -2,37 +2,46 @@
 
 Juniper Supply marked a ₹4,999 refund as complete. Ledger Bay shows only ₹3,499. DUE helps you check the ₹1,500 difference, ask the store to trace it, and see when the rest arrives.
 
-[Refund tracker](https://due-refund-check.vercel.app) · [Juniper Supply](https://due-juniper-shop.vercel.app) · [Ledger Bay](https://due-ledger-bay.vercel.app)
+Previously deployed baseline: [Refund tracker](https://due-refund-check.vercel.app) · [Juniper Supply](https://due-juniper-shop.vercel.app) · [Ledger Bay](https://due-ledger-bay.vercel.app). The V2 changes in this working copy have not been deployed yet.
 
 ## Try the demo
 
 All records are fictional. Use sample questions only. DUE never connects to your bank or moves money.
 
-Keep all three sites in the same browser profile and allow popups. Each site saves its own demo records in your browser.
+Keep all three sites in the same browser profile and allow popups. Locally, support cases are stored in a session-scoped SQLite database. The hosted preview uses browser-only ticket storage until a hosted database is configured.
 
-1. Open the refund tracker. Approve the store lookup, then the payment lookup.
-2. Select **Verify my case**. Check the amounts, edit the message if needed, and confirm the request on Juniper Supply.
+1. Open the refund tracker and choose a sample case. Approve the store lookup, then the payment lookup.
+   The browser executes the declared DUE network to call its named peers; if the graph cannot verify a receipt, DUE labels its direct-read fallback. Activity shows actual consent, read outcomes and graph receipts.
+2. Download the evidence JSON if the records match. It can be independently recalculated and is not a signed bank receipt. For the overdue partial case, select **Verify my case**. Check the amounts, edit the message if needed, and confirm the request on Juniper Supply.
 3. Open the support desk and mark the case under review. The ₹1,500 is still missing.
 4. In Ledger Bay, select **Simulate ₹1,500 credit**. Return to DUE and select **Recheck refund**. The two credits now add up to ₹4,999.
 
-To repeat the demo, reset the case on Juniper Supply and remove the sample credit on Ledger Bay.
+To repeat the demo, reset the case on Juniper Supply and remove the sample credit on Ledger Bay. The other six sample cases cover a refund not yet due, a full refund, pending credit, a cancellation fee, conflicting credit data and an unavailable ledger. DUE does not calculate a shortfall from incomplete or inconsistent records.
 
 ## Run locally
 
-Install Node 22+, Python 3 and Chrome. For local AI features, run Ollama with `qwen2.5:1.5b`. You can compare records without a model.
+Install Node 22+, Python 3 and Chrome. Run `npm ci`, then start everything with one command:
 
-Run `npm ci`, then `npm start`. Open the [tracker](http://127.0.0.1:4310), [store](http://127.0.0.1:4311) or [ledger](http://127.0.0.1:4312).
+```sh
+npm start
+```
+
+`npm start` serves the three local sites (`4310`–`4312`) with Python and starts the local MiniLM classifier router on `http://127.0.0.1:4313/v1`, which accepts only `http://127.0.0.1:4310`, `:4311` and `:4312`. Stop both with `Ctrl+C`; if either process fails, the other is stopped and the command exits nonzero. To run only the router, use `npm run start:router`. Ollama with `qwen2.5:1.5b` is optional and only needed for the "Suggest wording with local AI" feature. You can compare records without a model.
+
+Open the [tracker](http://127.0.0.1:4310), [store](http://127.0.0.1:4311) or [ledger](http://127.0.0.1:4312).
 
 ## Test the refund flow
 
-Run `npm run check` to validate the generated manifests. With the local server running, run `node tests/lookup.cjs`, `node tests/agent.cjs`, `node tests/payment.cjs` and `node tests/case.cjs`.
+Run `npm run check` to validate the generated manifests. Run `node --test tests/*.test.mjs` and `python3 -m unittest discover -s tests -p 'test_*.py'` for the local unit/API checks. With both local servers running, run `node tests/scenarios.cjs`, `node tests/lookup.cjs`, `node tests/agent.cjs`, `node tests/payment.cjs` and `node tests/case.cjs` for the browser flows.
 
 Run `node tests/case.cjs --live` to test the deployed sites in an isolated Chrome profile.
 
 ## Deployment
 
-Three Vercel projects build from this repository. Run `node scripts/publish.mjs` with `shopper`, `store` or `payment` as the argument. Each build writes one site to `dist`. For a different deployment, update the domains in `scripts/publish.mjs` and `vercel.json`.
+Three Vercel projects build from this repository. Run `node scripts/publish.mjs` with `shopper`, `store` or `payment` as the argument. Each build writes one site to `dist`, rewriting the local MiniLM router (`http://127.0.0.1:4313/v1`) to that site's hosted `/api` endpoint and the optional wording feature to `/api/generate`. For a different deployment, update the domains in `scripts/publish.mjs` and `vercel.json`.
 
-On Vercel, MiniLM identifies what you're asking about and selects from prewritten responses. DUE calculates balances directly from the records.
+MiniLM classifies which refund field to read; the browser executes the graph and DUE calculates balances directly from the returned records. An optional server-side OpenAI-compatible planner is available via `DUE_AGENT_LLM_ENDPOINT=https://api.openai.com/v1`, `DUE_AGENT_LLM_MODEL` and `DUE_AGENT_LLM_API_KEY`. It is disabled by default; no live external model or hosted database is verified for V2. Never put a private API key in client scripts, manifests, or Git. The local router never makes paid model calls.
 
 The browser runtime in `runtime/` and build tools in `vendor/` come from [Cognizant's agentic-web](https://github.com/cognizant-ai-labs/agentic-web/tree/2775370b561495317472a1edaf879d1dbf28f353) under their included licenses.
+
+See [DUE Connect](DUE-CONNECT.md) for the reusable, read-only partner capability contract and synthetic integration example.

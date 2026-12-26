@@ -32,6 +32,7 @@ em{font-family:Georgia,serif;font-weight:400;letter-spacing:-.065em;color:#d6d4c
 .shop{display:grid;place-items:center;width:44px;height:44px;background:#ecebe5;color:#222;border-radius:13px}
 .ref,.privacy{font-size:13px;color:var(--muted)}
 .order ol{margin:0 0 0 auto;padding:0;gap:18px;counter-reset:step}
+#scenario{background:#151517;color:var(--paper);border:1px solid #ffffff26;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;max-width:230px}
 .order li{font-size:13px;gap:9px;color:#a2a2a6}
 .order li:before{counter-increment:step;content:counter(step);border:1px solid #555;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:11px}
 li.current{color:white}.order li.current:before{background:white;color:black}
@@ -66,8 +67,9 @@ body{width:90%}header{height:auto;flex-wrap:wrap;padding:19px 0 14px;row-gap:20p
 .hero{display:block;padding:38px 0 28px}.art{position:absolute;top:42px;right:-4%;width:44%;aspect-ratio:1}
 .coin{width:65%;box-shadow:-7px 6px #444,-15px 24px 28px #0009}.coin:before{inset:6px 7px -6px -7px}.star{width:14px}
 h1{font-size:clamp(40px,12vw,76px);margin:16px 0 22px}.copy p{max-width:95%;font-size:15px}
-#panel{padding:0 18px 22px}.order{padding:16px 0;gap:9px;font-size:14px}.shop{width:34px;height:34px}
+#panel{padding:0 18px 22px}.order{padding:16px 0;gap:9px;font-size:14px;flex-wrap:wrap}.shop{width:34px;height:34px}
 .order li:before{width:17px;height:17px;font-size:10px}.content{padding-top:20px}
+#scenario{max-width:100%;width:100%;order:3}
 footer{flex-wrap:wrap;justify-content:space-between}button{padding:14px;font-size:13px}#allow:after{margin-left:8px}
 .privacy{font-size:11px}.ask{display:grid}#assistant{margin:36px 0}#summary div{font-size:14px}
 }
@@ -89,6 +91,14 @@ body[data-state=matched] #label{color:var(--accent)}
 #case button:nth-last-child(2){background:var(--paper);color:#0c0c0e}
 #case p:empty{display:none}
 #case a{color:var(--accent)}
+.evidence-panel:not([hidden]){margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.evidence-panel h2{font-size:18px}
+.evidence-panel p{max-width:680px;font-size:13px;margin:6px 0}
+.evidence-panel .evidence-status{color:var(--accent);font-weight:600}
+.evidence-panel .evidence-meta{color:var(--muted);font:12px/1.5 ui-monospace,monospace}
+.evidence-panel .evidence-download{margin-top:8px}
+#events time{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+#events .event-detail{display:block;margin:5px 0 0;color:var(--muted);font:12px/1.5 ui-monospace,monospace}
 #allow[aria-label="Start over"]{background:none;color:#ddd;border:1px solid #555}
 #allow[aria-label="Start over"]:after{content:'↻'}
 #panel:has(#allow:disabled) .current:before{animation:pulse .8s alternate infinite}

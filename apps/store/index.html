@@ -1,19 +1,241 @@
-<!doctype html><meta charset=utf-8><link rel="icon" href="data:,"><title>Juniper Supply</title><link rel="stylesheet" href="/shared/theme.css"><link rel="stylesheet" href="/shared/partner.css">
-<meta name=viewport content="width=device-width,initial-scale=1">
-<header>Juniper Supply <small>DEMO STORE</small></header><h1>Refund record</h1><p id="record"></p>
-<script type=module>
-const r=await (await fetch('/order.json',{cache:'no-store'})).json();
-document.querySelector('#record').textContent=[r.order+' · '+r.refund,'₹'+(r.paise/100).toLocaleString('en-IN')+' · '+r.status,'Due '+r.due].join('\n');
-</script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Juniper Supply · Sample store &amp; refund record</title>
+<link rel="stylesheet" href="/shared/partner-v2.css">
+</head>
+<body class="juniper" id="top">
+<a class="skip-link" href="#main">Skip to content</a>
 
-<section id="desk"><h2>Support desk</h2><div id="case"></div>
-<button id="ack" hidden>Mark under review</button> <button id="clear" hidden>Reset demo case</button></section>
-<script type=module src="/desk.js"></script>
-<form id="assistant">
-<label for="query"><b>Ask Juniper Supply</b></label>
-<input id="query" required maxlength="180" autocomplete="off" value="What refund was promised for R-104?">
-<p>Sample data only. Your question runs on local Qwen. The store can read order R-104 at http://127.0.0.1:4311.</p>
-<button>Allow lookup and ask</button>
-<output aria-live="polite"></output>
-</form>
-<script type="module" src="/shared/assistant.js"></script>
+<header class="site-head">
+  <div class="brand">
+    <span class="brand-name">Juniper Supply</span>
+    <small>Demo store · Sample data</small>
+  </div>
+  <nav aria-label="Juniper Supply">
+    <a href="#orders">Order history</a>
+    <a href="#catalogue">Catalogue</a>
+    <a href="#policy">Refund policy</a>
+    <a href="#desk">Support desk</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="intro" aria-labelledby="intro-title">
+    <p class="eyebrow">Fictional design-goods merchant</p>
+    <h1 id="intro-title">Quiet goods for the desk. Clear records when a refund is late.</h1>
+    <p class="lede">Juniper Supply is a fictional storefront for the DUE refund demo. Sample data only. No real money moves.</p>
+  </section>
+
+  <section id="orders" aria-labelledby="orders-title">
+    <div class="section-head">
+      <span class="index" aria-hidden="true">01</span>
+      <h2 id="orders-title">Order history</h2>
+    </div>
+    <p class="section-note">Seven sample cases are available. Choose one to load its local order record.</p>
+    <div class="scenario-picker">
+      <label for="scenario">Sample case</label>
+      <select id="scenario"></select>
+    </div>
+    <div class="order-grid">
+      <article class="receipt" aria-label="Sample order and refund record">
+        <div class="receipt-head">
+          <span>Juniper Supply · Sample record</span>
+          <span>Order history</span>
+        </div>
+        <h3>Refund record</h3>
+        <p id="record"></p>
+        <p id="cancellation-note" class="hint" hidden></p>
+        <dl>
+          <div><dt>Order · refund</dt><dd>Order number and refund reference.</dd></div>
+          <div><dt>Promise</dt><dd>Amount promised, then Juniper’s own status for the refund.</dd></div>
+          <div><dt>Due date</dt><dd>Date by which the refund was promised.</dd></div>
+        </dl>
+      </article>
+      <div class="order-notes">
+        <h3>What “Marked complete” means</h3>
+        <p>“Marked complete” is Juniper’s own status for the refund. It does not confirm that the money reached your card.</p>
+        <p>Ledger Bay, the sample payment record, shows which credits have actually settled. DUE compares both records and shows the difference between what was promised and what settled.</p>
+        <p class="hint">This store’s assistant can repeat the promise shown here. It cannot see or confirm a bank credit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="catalogue" aria-labelledby="catalogue-title">
+    <div class="section-head">
+      <span class="index" aria-hidden="true">02</span>
+      <h2 id="catalogue-title">Sample catalogue</h2>
+    </div>
+    <p class="section-note">Three fictional design goods to give the store some shelf. Sample prices are illustrative, in INR, and are not a breakdown of any order.</p>
+    <ul class="catalogue" role="list">
+      <li class="item">
+        <div class="item-art linen" aria-hidden="true"><span>No. 01</span><span>Material swatch</span></div>
+        <div class="item-body">
+          <p class="item-kicker">Paper goods · Sample item</p>
+          <h3>Linen Desk Notebook</h3>
+          <p>A5 notebook with 160 dot-grid pages, bound in undyed linen so it lies flat on a desk.</p>
+          <dl>
+            <div><dt>Sample price</dt><dd>₹980</dd></div>
+            <div><dt>Materials</dt><dd>Linen, recycled paper</dd></div>
+          </dl>
+        </div>
+      </li>
+      <li class="item">
+        <div class="item-art beech" aria-hidden="true"><span>No. 02</span><span>Material swatch</span></div>
+        <div class="item-body">
+          <p class="item-kicker">Desk storage · Sample item</p>
+          <h3>Beech Desk Tray</h3>
+          <p>A shallow tray in solid beech, oiled by hand, sized for a pen, keys and a pair of glasses.</p>
+          <dl>
+            <div><dt>Sample price</dt><dd>₹2,650</dd></div>
+            <div><dt>Materials</dt><dd>Oiled beech, 24 × 14 cm</dd></div>
+          </dl>
+        </div>
+      </li>
+      <li class="item">
+        <div class="item-art copper" aria-hidden="true"><span>No. 03</span><span>Material swatch</span></div>
+        <div class="item-body">
+          <p class="item-kicker">Reading tools · Sample item</p>
+          <h3>Copper Page Marker</h3>
+          <p>A slim bookmark cut from a single sheet of copper, left raw so it darkens slowly with handling.</p>
+          <dl>
+            <div><dt>Sample price</dt><dd>₹640</dd></div>
+            <div><dt>Materials</dt><dd>Solid copper, 0.5 mm</dd></div>
+          </dl>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section id="policy" aria-labelledby="policy-title">
+    <div class="section-head">
+      <span class="index" aria-hidden="true">03</span>
+      <h2 id="policy-title">Refund policy</h2>
+    </div>
+    <p class="section-note">How this demo’s sample store and payment records are meant to be read together.</p>
+    <ol class="policy">
+      <li>
+        <h3>Refunds return to the original card</h3>
+        <p>A promised refund goes back to the payment method used for the order. The sample payment record labels that destination by its last four digits only.</p>
+      </li>
+      <li>
+        <h3>A store status is not a bank credit</h3>
+        <p>When Juniper marks a refund complete, that only records the store’s side. Only the payment provider’s statement can show whether the credit settled.</p>
+      </li>
+      <li>
+        <h3>Only settled credits count</h3>
+        <p>A credit marked settled reduces what is still owed. A pending credit is visible on the payment statement but is not counted as received.</p>
+      </li>
+      <li>
+        <h3>If the due date passes short</h3>
+        <p>When the promised date has passed and settled credits add up to less than the promised amount, ask the support desk to trace the difference. Quote the refund reference so the records can be matched.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="desk" aria-labelledby="desk-title">
+    <div class="section-head">
+      <span class="index" aria-hidden="true">04</span>
+      <h2 id="desk-title">Support desk</h2>
+    </div>
+    <div class="desk-grid">
+      <div class="desk-note">
+        <p>A ticket opened from DUE’s review window appears here. A new ticket starts as <strong>Open</strong>; select <strong>Mark under review</strong> once someone has picked it up.</p>
+        <p><strong>Under review is not refund received.</strong> The money still has to appear as a settled credit on Ledger Bay. Reset the demo case to clear this browser’s sample ticket.</p>
+        <p class="hint">Sample tickets stay in this local demo or in the hosted browser. Nothing goes to a real support team.</p>
+      </div>
+      <div class="desk-panel">
+        <p class="desk-label">This browser’s sample ticket</p>
+        <div id="case" role="status" aria-live="polite"></div>
+        <div class="desk-actions">
+          <button id="ack" type="button" hidden>Mark under review</button>
+          <button id="clear" type="button" hidden>Reset demo case</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <form id="assistant" aria-labelledby="ask-title">
+    <label for="query" id="ask-title"><b>Ask Juniper Supply</b></label>
+    <p>Local MiniLM can read one selected order. The store can read order R-104 at http://127.0.0.1:4311.</p>
+    <div class="ask-row">
+      <input id="query" required maxlength="180" autocomplete="off" value="What refund was promised for R-104?">
+      <button>Allow lookup and ask</button>
+    </div>
+    <output aria-live="polite"></output>
+  </form>
+</main>
+
+<footer class="site-foot">
+  <p>Juniper Supply is a fictional store for the DUE refund demonstration. Sample records only.</p>
+  <p><a href="#top">Back to top</a></p>
+</footer>
+
+<script type="module">
+import {listScenarios,orderFor} from '/shared/scenarios.js';
+const scenarios=listScenarios();
+const picker=document.querySelector('#scenario');
+for(const s of scenarios){
+  const option=document.createElement('option');
+  option.value=s.orderId;
+  option.textContent=s.orderId+' / '+s.refundId+' · '+s.name;
+  picker.append(option);
+}
+const params=new URLSearchParams(location.search);
+const rawOrder=(params.get('order')||'').trim().toUpperCase();
+const rawRefund=(params.get('refund')||'').trim().toUpperCase();
+const byOrder=rawOrder?scenarios.find(s=>s.orderId===rawOrder):null;
+const byRefund=rawRefund?scenarios.find(s=>s.refundId===rawRefund):null;
+let chosen=null;
+if(!rawOrder&&!rawRefund) chosen=scenarios[0];
+else if(rawOrder&&rawRefund) chosen=byOrder&&byRefund&&byOrder.id===byRefund.id?byOrder:null;
+else chosen=byOrder||byRefund||null;
+picker.value=chosen?chosen.orderId:'';
+picker.onchange=()=>{
+  const s=scenarios.find(x=>x.orderId===picker.value);
+  if(!s) return;
+  location.assign(location.pathname+'?order='+encodeURIComponent(s.orderId)+'&refund='+encodeURIComponent(s.refundId));
+};
+const record=document.querySelector('#record');
+const policyNote=document.querySelector('#cancellation-note');
+const assistantInput=document.querySelector('#assistant input');
+const assistantCopy=document.querySelector('#assistant > p');
+const format=paise=>'₹'+(paise/100).toLocaleString('en-IN');
+if(chosen){
+  assistantInput.value='What refund was promised for '+chosen.orderId+'?';
+  assistantCopy.textContent='Local MiniLM can read one selected order. The store can read order '+chosen.orderId+' at http://127.0.0.1:4311.';
+}
+function show(r){
+  const lines=[r.order+' · '+r.refund,format(r.paise)+' · '+r.status,'Due '+r.due];
+  let note='';
+  if('originalPaise' in r||'deductionPaise' in r){
+    if(!Number.isSafeInteger(r.originalPaise)||!Number.isSafeInteger(r.deductionPaise)||
+       r.deductionPaise<=0||r.originalPaise-r.deductionPaise!==r.paise) throw Error('Inconsistent deduction');
+    const fee=r.deductionReason||'fee';
+    lines.push(format(r.originalPaise)+' original − '+format(r.deductionPaise)+' '+fee+' = '+format(r.paise)+' refund');
+    note='Fictional policy: a '+format(r.deductionPaise)+' '+fee+' is deducted from the '+format(r.originalPaise)+' original, leaving a '+format(r.paise)+' refund.';
+  }
+  record.textContent=lines.join('\n');
+  policyNote.textContent=note;
+  policyNote.hidden=!note;
+}
+try{
+  if(!chosen) throw Error('Unknown case');
+  if(chosen.orderId==='R-104'&&chosen.refundId==='RF-82'){
+    const response=await fetch('/order.json',{cache:'no-store'});
+    if(!response.ok) throw Error('Record unavailable');
+    show(await response.json());
+  } else show(orderFor(chosen.orderId));
+}catch{
+  record.textContent='Record unavailable';
+  policyNote.textContent='';
+  policyNote.hidden=true;
+}
+</script>
+<script type="module" src="/desk.js?v=3"></script>
+<script type="module" src="/shared/assistant.js?v=2"></script>
+</body>
+</html>

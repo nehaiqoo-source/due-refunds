@@ -10,7 +10,7 @@ for(const file of readdirSync('dist',{recursive:true})){
   if(!/\.(html|js|json|hocon)$/.test(file))continue;
   let s=readFileSync('dist/'+file,'utf8');
   origins.forEach((url,i)=>s=s.replaceAll('http://127.0.0.1:'+(4310+i),url));
-  s=s.replaceAll('http://127.0.0.1:11434/v1','https://'+domains[site]+'.vercel.app/api')
+  s=s.replaceAll('http://127.0.0.1:4313/v1','https://'+domains[site]+'.vercel.app/api')
     .replaceAll('http://127.0.0.1:11434/api/generate','/api/generate')
     .replaceAll("location.port==='4312'","location.origin==='"+origins[2]+"'")
     .replaceAll('qwen2.5:1.5b','all-MiniLM-L6-v2')

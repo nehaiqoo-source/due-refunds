@@ -2,14 +2,18 @@ import {Engine} from '/runtime/engine.js';
 import {DeadlineClock} from '/runtime/runner.js';
 import {RemoteRegistry} from '/runtime/remote.js';
 
+import {listScenarios} from '/shared/scenarios.js';
 import {money,totals} from '/shared/reconcile.js';
 const payment=location.port==='4312';
+const hosted=location.hostname.endsWith('.vercel.app');
 const store='http://127.0.0.1:4311';
 const remote=!payment && location.origin!==store;
 const panel=document.querySelector('#assistant');
 const output=panel.querySelector('output');
 const button=panel.querySelector('button');
 const input=panel.querySelector('input');
+const scenarios=listScenarios();
+const allowed=scenarios.map(s=>payment?s.refundId:s.orderId);
 
 async function ask(question,order){
   const engine=new Engine();
@@ -68,8 +72,9 @@ panel.onsubmit=async event=>{
   event.preventDefault();
   const question=input.value.trim();
   const ids=question.toUpperCase().match(/\bRF?-\d+\b/g)||[];
-  if(ids.length!==1 || ids[0]!== (payment?'RF-82':'R-104')){
-    output.textContent=payment?'Only sample refund RF-82 is available.':'Only sample order R-104 is available. Include it once in your question.';
+  if(ids.length!==1 || !allowed.includes(ids[0])){
+    output.textContent='Only sample '+(payment?'refunds ':'orders ')+allowed.join(', ')+
+      ' are available. Include one once in your question.';
     return;
   }
   button.disabled=true;
@@ -77,6 +82,7 @@ panel.onsubmit=async event=>{
   try {output.textContent=await ask(question,ids[0]);}
   catch(error){
     console.warn(error);
-    output.textContent='Cannot verify this request. Check the store connection and local Ollama model.';
+    output.textContent='Cannot verify this request. Check the store connection and '+
+      (hosted?'hosted classifier.':'local MiniLM router.');
   } finally {button.disabled=false;}
 };

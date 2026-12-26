@@ -1,12 +1,63 @@
-import {activity} from './activity.js';
+import {activity} from './activity.js?v=2';
 import {money} from '/shared/reconcile.js';
 const host=document.querySelector('#case');
+const evidenceHost=document.createElement('div');
+evidenceHost.id='evidence';
+evidenceHost.className='evidence-panel';
+evidenceHost.setAttribute('role','region');
+evidenceHost.setAttribute('aria-label','Refund evidence');
+evidenceHost.hidden=true;
+host.after(evidenceHost);
 const store='http://127.0.0.1:4311';
 let active;
 export function clearCase(){
   active?.abort();
   active=new AbortController();
   host.replaceChildren();
+  evidenceHost.replaceChildren();
+  evidenceHost.hidden=true;
+}
+function renderEvidence(info,r){
+  evidenceHost.replaceChildren();
+  if(!info?.report||typeof info.json!=='string'){
+    evidenceHost.hidden=true;
+    return;
+  }
+  evidenceHost.hidden=false;
+  const {report}=info;
+  const heading=document.createElement('h2');
+  heading.textContent='Evidence report';
+  const status=document.createElement('p');
+  status.id='evidence-status';
+  status.className='evidence-status';
+  status.setAttribute('role','status');
+  status.setAttribute('aria-live','polite');
+  status.tabIndex=0;
+  status.textContent='This report is locally verifiable: independently recomputed from the included promise and ledger records. It is not a signed bank receipt.';
+  const meta=document.createElement('p');
+  meta.className='evidence-meta';
+  meta.textContent='Order '+report.facts.promise.order+' · Refund '+report.facts.promise.refund+
+    ' · Case '+report.scope+' · '+report.events.length+' recorded events';
+  const download=document.createElement('button');
+  download.type='button';
+  download.className='evidence-download';
+  download.textContent='Download evidence JSON';
+  download.setAttribute('aria-describedby',status.id);
+  download.onclick=()=>{
+    const url=URL.createObjectURL(new Blob([info.json],{type:'application/json'}));
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='due-evidence-'+report.facts.promise.order+'.json';
+    link.hidden=true;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    status.textContent='Downloaded evidence JSON for '+report.facts.promise.order+
+      '. This report is locally verifiable and not a signed bank receipt.';
+    activity('Evidence JSON downloaded',undefined,{detail:report.scope+' · '+report.facts.promise.order});
+  };
+  evidenceHost.append(heading,status,meta,download);
 }
 function add(tag,text){
   const el=document.createElement(tag);
@@ -22,30 +73,36 @@ function button(title,fn){
 function link(title,url){
   const a=add('a',title);a.href=url;a.target='_blank';a.rel='noopener';
 }
-export function present(r,data,t,recheck,start){
+export function present(r,data,t,recheck,start,evidenceInfo){
   clearCase();
   const signal=active.signal;
+  const showEvidence=()=>renderEvidence(evidenceInfo,r);
+  const deduction='originalPaise' in r ?
+    'Original '+money(r.originalPaise)+' − '+money(r.deductionPaise)+' ('+r.deductionReason+') = '+money(r.paise) : null;
   const evidence=[
     'Order '+r.order+' · Refund '+r.refund,
     'Juniper Supply · '+money(r.paise)+' due '+r.dueISO,
+    ...(deduction?[deduction]:[]),
     'Ledger Bay · '+data.asOf+' · '+money(t.settled)+' settled · '+money(t.pending)+' pending',
     ...t.rows.map(c=>c.id+' · '+c.status+' · '+money(c.paise)),
     'Unaccounted for · '+money(t.gap)
   ].join('\n');
   function track(ticket){
     clearCase();
+    showEvidence();
     activity(ticket.id+' · '+ticket.status);
     add('h2',ticket.id+' · '+ticket.status);
     add('p','Submitted '+new Date(ticket.created).toLocaleString()+
       (ticket.updated?'\nUnder review '+new Date(ticket.updated).toLocaleString():'')+
       (t.gap||t.pending?'\nPayment remains outstanding.':'\nBoth records now match. The store manages ticket closure separately.'));
-    link('View support desk',store);
+    link('View support desk',store+'/?order='+encodeURIComponent(r.order)+'&refund='+encodeURIComponent(r.refund));
     add('span',' · ');
     link('Open demo ledger','http://127.0.0.1:4312');
     add('br','');
     button('Recheck refund',start);
   }
   if(r.ticket){track(r.ticket);return}
+  showEvidence();
   if(!t.overdue||!t.gap)return;
   button('Verify my case',()=>{
     host.replaceChildren();
@@ -109,7 +166,7 @@ export function present(r,data,t,recheck,start){
       signal.addEventListener('abort',cleanup,{once:true});
       async function receive(e){
         if(e.origin!==store||e.source!==popup)return;
-        if(e.data.type==='ready')popup.postMessage({type:'draft',message:text.value.trim(),evidence,refund:r.refund},store);
+        if(e.data.type==='ready')popup.postMessage({type:'draft',message:text.value.trim(),evidence,order:r.order,refund:r.refund},store);
         if(e.data.type==='cancel'){
           cleanup();note.textContent='Cancelled. Nothing submitted.';text.readOnly=false;review.disabled=false;
         }

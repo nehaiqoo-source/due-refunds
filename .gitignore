@@ -9,3 +9,6 @@ research/
 docs/
 .vercel/
 dist/
+
+__pycache__/
+*.py[cod]

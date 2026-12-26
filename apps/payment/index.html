@@ -1,27 +1,157 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Ledger Bay · Credits</title><link rel="stylesheet" href="/shared/theme.css"><link rel="stylesheet" href="/shared/partner.css">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Ledger Bay · Sample refund statement</title>
+<link rel="stylesheet" href="/shared/partner-v2.css">
+</head>
+<body class="ledger" id="top">
+<a class="skip-link" href="#main">Skip to statement</a>
 
-<header>Ledger Bay <small>DEMO ACCOUNT</small></header>
-<section><small>REFUND CREDITS</small><h1 id="total">Loading…</h1><p id="meta"></p><div id="rows"></div></section>
-<button id="simulate"></button><p>Demo only. No money moves.</p><form id="assistant"><label for="query"><b>Ask Ledger Bay</b></label>
-<input id="query" maxlength="180" required value="Check credits for RF-82">
-<p>Local Qwen can look up one sample refund. No transfers or account access.</p>
-<button>Check credits</button><output aria-live="polite"></output></form>
-<script type=module src="/shared/assistant.js"></script>
-<script type=module>
+<header class="site-head">
+  <div class="brand">
+    <span class="brand-name">Ledger Bay</span>
+    <small>Demo account · Sample statement</small>
+  </div>
+  <nav aria-label="Ledger Bay">
+    <a href="#statement">Statement</a>
+    <a href="#credits">Credits</a>
+    <a href="#ledger-demo">Demo control</a>
+    <a href="#assistant">Ask Ledger Bay</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <section id="statement" class="statement" aria-labelledby="statement-title">
+    <div class="statement-top">
+      <p class="overline" id="statement-title">Refund credit statement</p>
+      <p class="sample-stamp">Sample account · Not a bank</p>
+    </div>
+    <div class="statement-main">
+      <div class="total-block">
+        <p class="total-label">Refund balance</p>
+        <h1 id="total">Loading…</h1>
+        <p id="meta"></p>
+      </div>
+      <aside class="statement-aside" aria-label="About this statement">
+        <p>This is a fictional statement for the DUE refund demo. It is not a bank and holds no real card or account. No real money moves. Values come from the local sample credit record.</p>
+      </aside>
+    </div>
+    <div class="scenario-picker">
+      <label for="scenario">Sample case</label>
+      <select id="scenario"></select>
+    </div>
+    <p class="statement-note">Only credits marked <strong>settled</strong> count toward the total above. Credits marked <strong>pending</strong> appear on the statement but are not counted as received.</p>
+  </section>
+
+  <section id="credits" aria-labelledby="credits-title">
+    <div class="section-head">
+      <h2 id="credits-title">Credit history</h2>
+      <p class="section-note">Each credit on the selected sample statement, read from local sample data when the page loads.</p>
+    </div>
+    <div class="table-wrap">
+      <div class="ledger-table">
+        <div class="ledger-cols"><span>Credit ID</span><span>Status</span><span>Amount</span></div>
+        <div id="rows" aria-live="polite"></div>
+      </div>
+      <p class="table-note">Each row is taken from the sample credit record. A credit ID repeated with the same amount and status counts once; conflicting duplicates make the statement unavailable. Pending credits stay separate until they are marked settled.</p>
+    </div>
+  </section>
+
+  <section id="ledger-demo" class="demo-control" aria-labelledby="demo-title">
+    <div>
+      <p class="overline">Demo control</p>
+      <h2 id="demo-title">Sample credit switch</h2>
+      <p class="demo-copy">Applies to the default RF-82 case only. Add or remove sample credit C-18 (₹1,500, settled) to show how a second settled credit closes the gap.</p>
+    </div>
+    <div class="demo-action">
+      <button id="simulate" type="button"></button>
+      <p class="demo-note">Edits this browser only.</p>
+    </div>
+  </section>
+
+  <form id="assistant" aria-labelledby="ask-title">
+    <label for="query" id="ask-title"><b>Ask Ledger Bay</b></label>
+    <p>Local MiniLM can look up refund RF-82. No transfers or account access.</p>
+    <div class="ask-row">
+      <input id="query" maxlength="180" required autocomplete="off" value="Check credits for RF-82">
+      <button>Check credits</button>
+    </div>
+    <output aria-live="polite"></output>
+  </form>
+</main>
+
+<footer class="site-foot">
+  <p>Ledger Bay is a fictional payment record for the DUE refund demonstration. Sample statement only.</p>
+  <p><a href="#top">Back to top</a></p>
+</footer>
+
+<script type="module" src="/shared/assistant.js?v=2"></script>
+<script type="module">
 import {money,totals} from '/shared/reconcile.js';
+import {listScenarios,creditsFor} from '/shared/scenarios.js';
 import {ledger,toggleCredit} from './demo.js';
-toggleCredit(document.querySelector('#simulate'));
-try{
- const data=await ledger();
- const t=totals(data);
- document.querySelector('#total').textContent=money(t.settled)+' settled';
- document.querySelector('#meta').textContent=[data.refund,data.destination,data.asOf,money(t.pending)+' pending'].join(' · ');
- for(const row of t.rows){
-   const line=document.createElement('article');
-   for(const value of [row.id,row.status,money(row.paise)]){
-     const cell=document.createElement('span');cell.textContent=value;line.append(cell);
-   }
-   document.querySelector('#rows').append(line);
- }
-}catch{document.querySelector('#total').textContent='Credits unavailable'}
-</script></html>
+const scenarios=listScenarios();
+const picker=document.querySelector('#scenario');
+for(const s of scenarios){
+  const option=document.createElement('option');
+  option.value=s.refundId;
+  option.textContent=s.refundId+' / '+s.orderId+' · '+s.name;
+  picker.append(option);
+}
+const params=new URLSearchParams(location.search);
+const rawRefund=(params.get('refund')||'').trim().toUpperCase();
+const chosen=rawRefund?scenarios.find(s=>s.refundId===rawRefund):scenarios[0];
+picker.value=chosen?chosen.refundId:'';
+picker.onchange=()=>{
+  const s=scenarios.find(x=>x.refundId===picker.value);
+  if(!s) return;
+  location.assign(location.pathname+'?refund='+encodeURIComponent(s.refundId));
+};
+const total=document.querySelector('#total');
+const meta=document.querySelector('#meta');
+const rows=document.querySelector('#rows');
+const demo=document.querySelector('#ledger-demo');
+const simulate=document.querySelector('#simulate');
+const assistantInput=document.querySelector('#assistant input');
+const assistantCopy=document.querySelector('#assistant > p');
+if(chosen){
+  assistantInput.value='Check credits for '+chosen.refundId;
+  assistantCopy.textContent='Local MiniLM can look up refund '+chosen.refundId+'. No transfers or account access.';
+}
+function render(data){
+  const t=totals(data);
+  total.textContent=money(t.settled)+' settled';
+  meta.textContent=[data.refund,data.destination,data.asOf,money(t.pending)+' pending'].join(' · ');
+  rows.replaceChildren();
+  for(const row of t.rows){
+    const line=document.createElement('article');
+    line.dataset.status=row.status;
+    for(const value of [row.id,row.status,money(row.paise)]){
+      const cell=document.createElement('span');cell.textContent=value;line.append(cell);
+    }
+    rows.append(line);
+  }
+}
+function unavailable(){
+  total.textContent='Credits unavailable';
+  meta.textContent='';
+  rows.replaceChildren();
+}
+if(!chosen){
+  demo.hidden=true;
+  simulate.hidden=true;
+  unavailable();
+} else if(chosen.refundId==='RF-82'){
+  toggleCredit(simulate);
+  try{render(await ledger());}catch{unavailable();}
+} else {
+  demo.hidden=true;
+  simulate.hidden=true;
+  try{render(creditsFor(chosen.refundId));}catch{unavailable();}
+}
+</script>
+</body>
+</html>
