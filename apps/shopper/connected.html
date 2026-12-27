@@ -7,29 +7,4 @@
 <small>CONNECTED REFUNDS · BETA</small>
 <h1>Check a <em>store refund.</em></h1>
 <p>Open the private link your merchant created in Juniper Supply. Merchant records are self-reported. Check the details against the original. No bank login is required.</p>
-<section id="first">
-<h2>1. Read the merchant’s promise</h2>
-<p id="intro">Paste your private link below. An order number alone can’t open a record. Keep the original link to check for replies.</p>
-<label id="keyLabel">Private DUE link<input type="password" id="link" autocomplete="off" spellcheck="false"></label>
-<p>Allow popups. DUE will send the access key to Juniper to read one order and its support status.</p>
-<button id="read">Allow Juniper lookup</button>
-<div id="promise" hidden><h3 id="identity"></h3><strong class="amount" id="promised"></strong><p id="terms"></p></div>
-</section>
-<section id="second" hidden>
-<h2>2. Review your credits</h2>
-<p id="scope"></p><button id="ledger">Open Ledger Bay</button>
-</section>
-<p id="status" role="status"></p>
-<div id="result" hidden><section>
-<small>MERCHANT PROMISE · SELECTED CREDITS</small>
-<h2 class="amount" id="balance"></h2><pre id="math"></pre>
-<p>An unmatched amount might still be pending. Check your statement dates and the store’s deadline.</p>
-<button id="pdf" class="secondary">Download personal PDF</button>
-<button id="submit">Review support request</button>
-<p id="privacy">Juniper will show the selected dates and amounts for approval before it saves a request. No statement file leaves Ledger Bay.</p>
-</section></div>
-<section id="ticket" hidden><h2>Merchant response</h2><pre id="response"></pre><p>A response doesn’t change your credit total. Recheck your statement to see what arrived.</p></section>
-<details open><summary>Agent activity</summary><ol id="activity"></ol></details>
-<section id="start"><h2>Don’t have a link?</h2><p>You can check your documents on this device or open a partner workspace.</p>
-<div class="bar"><a href="/">Use my documents</a><a href="http://127.0.0.1:4311/merchant.html">Merchant workspace ↗</a><a href="http://127.0.0.1:4312/connect/index.html">Review statements ↗</a></div></section>
-<script type="module" src="/connected.js"></script></body></html>
+<div id="bridge"></div><script type="module" src="/connected.js"></script></body></html>

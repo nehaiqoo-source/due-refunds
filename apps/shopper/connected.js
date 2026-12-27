@@ -1,10 +1,41 @@
 import {ActionBridgeClient,setActionWindowPrompt} from '/runtime/action-transport.js';
 import {orderData,money,evidenceFor,check} from '/shared/v4.mjs';
 const store='http://127.0.0.1:4311',ledger='http://127.0.0.1:4312';
-const $=id=>document.getElementById(id);
+const inline=!!document.querySelector('#unified');
+const bridge=document.getElementById('bridge');
+const prefix=inline?'agent-':'';
+bridge.innerHTML=`<section id="first">
+<h2>1. Read the merchant’s promise</h2>
+<p id="intro">Paste your private link below. An order number alone can’t open a record. Keep the original link to check for replies.</p>
+<label id="keyLabel">Private DUE link<input type="password" id="link" autocomplete="off" spellcheck="false"></label>
+<p>Allow popups. DUE will send the access key to Juniper to read one order and its support status.</p>
+<p id="handoff" hidden>After lookup, DUE automatically opens Ledger Bay with the merchant, refund reference, promised amount and dates. You choose which credits to share.</p><button id="read">Allow Juniper lookup</button>
+<div id="promise" hidden><h3 id="identity"></h3><strong class="amount" id="promised"></strong><p id="terms"></p></div>
+</section>
+<section id="second" hidden>
+<h2>2. Review your credits</h2>
+<p id="scope"></p><button id="ledger">Open Ledger Bay</button>
+</section>
+<p id="status" role="status"></p>
+<div id="result" hidden><section>
+<small>MERCHANT PROMISE · SELECTED CREDITS</small>
+<h2 class="amount" id="balance"></h2><pre id="math"></pre>
+<p>An unmatched amount might still be pending. Check your statement dates and the store’s deadline.</p>
+<button id="pdf" class="secondary">Download personal PDF</button>
+<button id="submit">Review support request</button>
+<p id="privacy">Juniper will show the selected dates and amounts for approval before it saves a request. No statement file leaves Ledger Bay.</p>
+</section></div>
+<section id="ticket" hidden><h2>Merchant response</h2><pre id="response"></pre><p>A response doesn’t change your credit total. Recheck your statement to see what arrived.</p></section>
+<details open><summary>Agent activity</summary><ol id="activity"></ol></details>
+<section id="start"><h2>Don’t have a link?</h2><p>You can check your documents on this device or open a partner workspace.</p>
+<div class="bar"><a href="/">Use my documents</a><a href="http://127.0.0.1:4311/merchant.html">Merchant workspace ↗</a><a href="http://127.0.0.1:4312/connect/index.html">Review statements ↗</a></div></section>
+`.replaceAll('id="','id="'+prefix);
+const $=id=>document.getElementById(prefix+id);
+let expected,transferWindow;
+
 const valid=key=>/^[a-f0-9]{64}$/.test(key);
-let key=location.hash.slice(1),row,review,active,revision=0;
-history.replaceState(null,'',location.pathname);
+let key=inline?'':location.hash.slice(1),row,review,active,revision=0;
+if(!inline)history.replaceState(null,'',location.pathname);
 if(!valid(key))key='';
 function showKey(){
   $('keyLabel').hidden=Boolean(key);
@@ -12,6 +43,10 @@ function showKey(){
 }
 showKey();
 setActionWindowPrompt(({url})=>{
+  if(transferWindow&&url===ledger+'/connect/index.html'){
+    const peer=transferWindow;transferWindow=null;
+    try{peer.location.replace(url);return peer}catch(e){peer.close();throw e}
+  }
   const peer=window.open(url,'_blank','popup,width=820,height=850');
   if(!peer)throw Error('Allow popups, then try again.');
   return peer;
@@ -29,6 +64,18 @@ function showOrder(data){
   orderData(data);
   check(data.status==='Approved'&&Number.isSafeInteger(data.version)&&data.active);
   if(row)check(data.order===row.order&&data.reference===row.reference);
+  if(expected){
+    const norm=v=>v.trim().toLowerCase().replace(/\s+/g,' ');
+    const id=v=>norm(v).replace(/^js-inv-/,'js-');
+    if((expected.number&&id(expected.number)!==id(data.order))||
+       (expected.seller&&norm(expected.seller)!==norm(data.merchant))||
+       (expected.paidPaise&&expected.paidPaise!==data.paid)){
+      clear();
+      $('status').textContent='The order doesn’t match the invoice. Check the seller, order ID and total before trying again.';
+      $('status').scrollIntoView({block:'center'});
+      return false;
+    }
+  }
   row=data;
   $('promise').hidden=$('second').hidden=false;
   $('start').hidden=true;
@@ -60,8 +107,15 @@ async function call(origin,action,args,done){
     const value=await client.request('execute',{name:action,args,requestId});
     if(revision!==seq)return;
     $('status').textContent='';
-    done(value);
+    const next=done(value);
     log(action+' completed · '+requestId.slice(-8));
+    if(next==='ledger'&&client.popup&&!client.popup.closed){
+      // Reuse the approved popup so the browser doesn't block a second window.
+      transferWindow=client.popup;
+      client.popup=null;
+      client.dispose();active=null;
+      openLedger();
+    }
   }catch{
     if(revision!==seq)return;
     log(action+' did not complete');
@@ -81,12 +135,16 @@ $('read').onclick=()=>{
       key=link.hash.slice(1);$('link').value='';showKey();
     }catch{$('status').textContent='Paste the complete DUE link from your merchant.';return}
   }
+  const chain=inline&&!row;
   call(store,'read_order',{key},value=>{
-    showOrder(value);
+    if(showOrder(value)===false)return;
+    $('handoff').hidden=true;
     $(value.ticket?'ticket':'promise').scrollIntoView({block:'center'});
+    if(chain)return 'ledger';
   });
 };
-$('ledger').onclick=()=>{
+$('ledger').onclick=openLedger;
+function openLedger(){
   const {reference,merchant,promised,purchased,due}=row;
   resetReview();
   call(ledger,'review_credits',{reference,merchant,promised,purchased,due},value=>{
@@ -122,10 +180,17 @@ $('pdf').onclick=async()=>{
 function clear(){
   revision++;active?.dispose();active=null;key='';row=null;resetReview();buttons(false);
   $('link').value='';showKey();
-  $('start').hidden=false;
+  $('start').hidden=inline;
   for(const id of ['identity','promised','terms','scope','response','status','activity'])$(id).replaceChildren();
-  $('read').textContent='Allow Juniper lookup';
+  $('handoff').hidden=!inline;
+  $('read').textContent=inline?'Connect Juniper and Ledger Bay':'Allow Juniper lookup';
   $('ticket').hidden=$('promise').hidden=$('second').hidden=true;
 }
-$('forget').onclick=clear;
+if(!inline)$('forget').onclick=clear;
+export function prepareOrder(invoice,access=''){
+  clear();
+  expected=invoice;
+  if(inline)$('start').hidden=true;
+  if(valid(access)){key=access;showKey()}
+}
 window.addEventListener('pagehide',clear);

@@ -38,7 +38,7 @@
 <input type="file" id="csv" aria-label="Order CSV" accept=".csv">
 <button id="upload">Import as drafts</button></details></details>
 <section id="share" hidden><h2>Private customer link</h2><p>Anyone with this link can see this order, submit a request and read your response. Share privately. Replacing or revoking it disables the old link.</p>
-<input id="link" aria-label="Customer link" readonly><button id="copyLink">Copy link</button><button class="secondary" id="hideLink">Hide</button></section>
+<input id="link" aria-label="Customer link" readonly><button id="copyLink">Copy link</button><button id="privateInvoice">Print private DUE invoice</button><p>This copy includes access to the order. Send it only to the customer. Use Print invoice below for a copy without access.</p><button class="secondary" id="hideLink">Hide</button></section>
 <h2>Orders and requests</h2><div id="orders"></div>
 <button id="closeAccount" class="secondary danger">Delete workspace</button></div></main><section id="print" hidden></section>
 <script src="/mime/csv.js"></script><script type="module" src="/merchant.js"></script></body></html>

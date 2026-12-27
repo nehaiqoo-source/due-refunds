@@ -18,19 +18,23 @@ function el(parent,tag,text){
 function button(parent,text,fn,style='secondary'){
   const b=el(parent,'button',text);b.type='button';b.className=style;b.onclick=()=>run(fn);
 }
-function hideLink(){$('share').hidden=true;$('link').value=''}
+function hideLink(){$('privateInvoice').onclick=null;$('share').hidden=true;$('link').value=''}
 function signOut(){
   key='';hideLink();$('newKey').value=$('secret').value=$('csv').value='';
   $('add').reset();$('orders').replaceChildren();$('counts').textContent='';
   for(const id of ['vault','workspace','logout'])$(id).hidden=true;
   $('auth').hidden=false;say('');
 }
-function invoice(row){
+function invoice(row,token){
   const sheet=$('print');sheet.replaceChildren();
   el(sheet,'h1',row.merchant);el(sheet,'h2','Purchase invoice');
   el(sheet,'p','Seller: '+row.merchant+'\nInvoice No: '+row.order+'\nPurchase date: '+row.purchased);
   el(sheet,'h3','Grand Total INR '+(row.paid/100).toFixed(2));
   el(sheet,'p','Summary of the merchant’s order record. Retain the original tax invoice.');
+  if(token){
+    el(sheet,'p','Private DUE access. Keep this invoice confidential.');
+    for(let i=0;i<4;i++)el(sheet,'div','DUE-'+(i+1)+': '+token.slice(i*16,i*16+16));
+  }
   document.body.classList.add('printing');
   window.print();
 }
@@ -47,6 +51,7 @@ function card(row){
     await refresh();
     if(result.token){
       $('link').value='http://127.0.0.1:4310/connected.html#'+result.token;
+      $('privateInvoice').onclick=()=>invoice(row,result.token);
       $('share').hidden=false;$('share').scrollIntoView({block:'center'});
     }
   }

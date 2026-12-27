@@ -4,18 +4,18 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; img-src data:">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DUE. | Check my refund</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="/shared/theme.css"><link rel="stylesheet" href="/due.css?v=5"><link rel="stylesheet" href="/personal.css?v=6">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/shared/theme.css"><link rel="stylesheet" href="/due.css?v=5"><link rel="stylesheet" href="/personal.css?v=7">
 </head>
 <body>
 <header><a class="logo" href="/">DUE.</a><a class="explore merchant-register" href="http://127.0.0.1:4311/merchant.html#register" referrerpolicy="no-referrer" target="_blank" rel="noopener">Register as a merchant</a><a class="explore" href="/demo.html">Explore demo</a></header>
 <main>
 <div class="local-tools"><small>ON-DEVICE PROCESSING</small><button class="quiet" id="wipe">Clear my data</button></div>
 <h1>Check your <em>refund.</em></h1>
-<p>Compare a refund confirmation with your bank statement. DUE reads the files in this tab. For protected PDFs, enter the file password when prompted. DUE won’t contact your bank or send a complaint.</p>
-<p><a href="/connected.html">Check a connected order with Juniper and Ledger Bay →</a></p>
+<p>Start with an invoice. DUE reads it on this device and looks for a merchant connection. You decide what to share.</p>
+<button class="quiet" id="useLink">I have a private DUE link</button>
 <ol id="steps" aria-label="Refund review progress"><li>Promise</li><li>Statement</li><li>Review</li><li>Result</li></ol>
 <details id="purchase">
-<summary>Add a bill or invoice <small>OPTIONAL</small></summary>
+<summary>Upload a bill or invoice <small>START HERE</small></summary>
 <p>Choose a PDF, JPG, PNG or WebP up to 10 MB. PDFs can have up to five pages. We read English text on your device. Check the figures against the original.</p>
 <input type="file" disabled id="invoice" aria-label="Purchase invoice" accept=".pdf,.jpg,.jpeg,.png,.webp">
 <p role="status" id="billStatus"></p>
@@ -25,7 +25,12 @@
 <label>Purchase total (₹)<input id="paid" inputmode="decimal" autocomplete="off"></label>
 </div><p>A bill shows what you paid. Use the refund confirmation below for the amount the store agreed to return.</p>
 <button id="removeBill" class="quiet">Remove bill</button></details>
-<section><h2>1. What did the store promise?</h2>
+<div id="unified" hidden>
+<p role="status" id="route"></p>
+<div id="bridge"></div>
+<button class="quiet" id="useDocs">Use documents instead</button>
+</div>
+<div id="manual"><section><h2>1. What did the store promise?</h2>
 <p>Paste an English message, choose a .txt or .eml file up to 1 MB, or add a screenshot or PDF up to 10 MB and five pages. Remove personal details first. You can also fill in the fields yourself.</p>
 <input id="email" disabled type="file" accept=".eml,.txt,.pdf,.jpg,.jpeg,.png,.webp" aria-label="Refund email">
 <textarea id="source" rows="4" aria-label="Message" maxlength="30000" autocomplete="off" spellcheck="false" placeholder="Paste the store’s refund message"></textarea>
@@ -88,7 +93,7 @@
 <p id="saved" role="status"></p>
 <p>Reports include your refund details, optional invoice details and selected credit dates and amounts. Keep it private. Clearing this tab won’t delete downloaded files.</p>
 </section>
-</main>
+</div></main>
 <dialog id="pdfAccess" aria-labelledby="accessTitle" aria-describedby="accessNote">
 <small>ON THIS DEVICE</small>
 <h2 id="accessTitle">Unlock PDF</h2>
@@ -98,4 +103,4 @@
 <button type="button" id="unlock">Unlock PDF</button>
 <button type="button" id="dismiss" class="quiet">Cancel</button>
 </dialog>
-<script src="/mime/csv.js"></script><script type="module" src="/personal.js?v=5"></script></body></html>
+<script src="/mime/csv.js"></script><script type="module" src="/personal.js?v=7"></script></body></html>

@@ -1,3 +1,4 @@
+import {prepareOrder} from './connected.js';
 import {setupRecovery} from './recovery.js';
 import {UnlockCancelled} from './pdf-access.js';
 import {scan,invoiceFields} from './documents.js';
@@ -10,7 +11,7 @@ const money=n=>'₹'+(n/100).toLocaleString('en-IN',{maximumFractionDigits:2});
 const fields=['merchant','reference','amount','deadline'];
 const setKit=setupRecovery();
 let credits=[],report,mailSeq=0,bankSeq=0;
-let mailJob,billJob,bankJob;
+let mailJob,billJob,bankJob,suggestedSeller='';
 const billKeys=['seller','number','paid'];
 function progress(){
   const ready=val('merchant')&&paise(val('amount'));
@@ -57,11 +58,12 @@ function render(){
   }
 }
 function resetPromise(){
+  suggestedSeller='';
   fields.forEach(id=>$(id).value='');
   $('hint').textContent='';
   render();
 }
-for(const id of fields)$(id).oninput=render;
+for(const id of fields)$(id).oninput=()=>{if(id==='merchant')suggestedSeller='';render()};
 $('source').oninput=()=>{mailSeq++;mailJob?.abort();$('email').value='';resetPromise()};
 $('email').onchange=async()=>{
   mailJob?.abort();
@@ -174,15 +176,33 @@ function invoiceData(){
   if(!billKeys.some(val))return undefined;
   return {seller:val('seller'),number:val('number'),paidPaise:paise(val('paid'))||null};
 }
+function routeOrder(connected,access=''){
+  prepareOrder(connected?invoiceData():null,access);
+  $('manual').hidden=$('steps').hidden=connected;
+  $('unified').hidden=!connected;
+  $('useLink').hidden=connected;
+  $('route').textContent=connected?(access?'Private Juniper invoice found. Confirm the lookup to continue to Ledger Bay.':val('seller')?val('seller')+' · Paste your private DUE link or continue with documents.':'Juniper Supply · Ledger Bay'):'';
+  if(connected)$('route').scrollIntoView({block:'center'});
+}
+$('useDocs').onclick=()=>routeOrder(false);
+$('useLink').onclick=()=>routeOrder(true);
+function clearSuggestion(){
+  if(suggestedSeller&&val('merchant')===suggestedSeller)$('merchant').value='';
+  suggestedSeller='';
+}
 function removeBill(){
+  clearSuggestion();
+  routeOrder(false);
   billJob?.abort();
   $('invoice').value=$('billStatus').textContent='';
   for(const id of billKeys)$(id).value='';
   invalidate();
 }
 $('removeBill').onclick=removeBill;
-for(const id of billKeys)$(id).oninput=()=>{billJob?.abort();invalidate()};
+for(const id of billKeys)$(id).oninput=()=>{billJob?.abort();clearSuggestion();routeOrder(false);render()};
 $('invoice').onchange=async()=>{
+  clearSuggestion();
+  routeOrder(false);
   const file=$('invoice').files[0];
   billJob?.abort();
   const job=billJob=new AbortController();
@@ -196,9 +216,14 @@ $('invoice').onchange=async()=>{
     if(!text.trim())throw Error();
     if(job.signal.aborted)return;
     const fields=invoiceFields(text);
+    const access=[1,2,3,4].map(i=>text.match(new RegExp('DUE-'+i+':\\s*([a-f0-9]{16})\\b'))?.[1]||'').join('');
+    if(!fields.seller&&/\bJuniper Supply\b/i.test(text))fields.seller='Juniper Supply';
     for(const id of billKeys)$(id).value=fields[id];
+    const connected=access.length===64||/^Juniper Supply$/i.test(fields.seller);
+    if(connected)routeOrder(true,access);
+    else if(fields.seller&&!val('merchant')){$('merchant').value=suggestedSeller=fields.seller;render()}
     invalidate();
-    status(invoiceData()?'Check these suggestions before continuing. Fill in any missing details.':'No clear invoice fields found. Enter the details below.');
+    status(connected?'Check the seller and total before lookup.':invoiceData()?'Check these suggestions before continuing. Fill in any missing details.':'No clear invoice fields found. Enter the details below.');
   }catch(error){
     if(job.signal.aborted)return;
     if(error instanceof UnlockCancelled){$('invoice').value='';status('Cancelled. Choose the invoice again to retry.');return}
