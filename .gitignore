@@ -13,3 +13,7 @@ dist/
 __pycache__/
 *.py[cod]
 /apps/shopper/mime/
+/apps/payment/mime/
+/apps/store/mime/
+/apps/payment/reader/
+/apps/store/reader/

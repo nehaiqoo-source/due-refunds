@@ -1,0 +1,33 @@
+:root{--gold:#efd4a1;--line:#ffffff23;--accent:#a8e4c4}
+body{max-width:980px;width:90%;margin:0 auto 90px;background:radial-gradient(ellipse 620px 420px at 80% 4%,#302819,transparent),#090909;min-height:95vh}
+header,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{min-height:80px;border-bottom:1px solid var(--line);margin-bottom:40px}
+header b{font-size:24px;color:var(--gold);letter-spacing:-1px}
+header a{font-size:14px}
+h1{font-size:clamp(40px,6vw,72px);line-height:1.06;letter-spacing:-.055em;margin:14px 0 20px}
+em{font:italic 1em Georgia;color:var(--gold)}
+h3{margin:16px 0 6px}
+section,article,details,dialog{border-radius:18px;padding:clamp(17px,3vw,30px);margin:20px 0;background:linear-gradient(130deg,#1e1c18,#121213);border:1px solid var(--line);box-shadow:0 14px 28px #0002}
+section details,article details{background:#111;padding:16px}
+label{display:block;color:#dbd9d1;font-size:14px;min-width:0}
+input,textarea{display:block;margin:6px 0 14px;font-size:16px;color:white}
+input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--gold);margin:0}
+.check{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.check span{flex:1;white-space:pre-line;min-width:0}
+.check b{white-space:nowrap;color:var(--accent)}
+button{margin:6px 6px 6px 0;background:linear-gradient(155deg,#fff0d2,#dbb372);max-width:100%;white-space:normal}
+button.secondary{background:#ffffff0a;color:var(--paper);border:1px solid var(--line);box-shadow:none}
+button.danger{color:#ffb499}
+button:disabled{opacity:.45;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px 16px}
+small,a,summary,[role=status]{color:var(--gold)}
+summary{cursor:pointer}
+strong,.amount{color:var(--accent);font-variant-numeric:tabular-nums}
+.amount{font-size:clamp(25px,4vw,40px);letter-spacing:-.04em}
+#rows{max-height:450px;overflow:auto}
+[hidden]{display:none!important}
+dialog{width:min(92vw,430px);margin:auto;color:white}
+dialog::backdrop{background:#000b}
+pre{white-space:pre-wrap;font:inherit;color:var(--muted)}
+@media print{body,body *{background:white!important;color:#111!important;box-shadow:none!important}.printing>*:not(#print){display:none!important}.printing #print{display:block!important}}
+@media(max-width:600px){header{margin-bottom:22px}header b{font-size:20px}button{padding:13px 15px}}

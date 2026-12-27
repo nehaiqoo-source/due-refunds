@@ -6,6 +6,18 @@ DUE checks both records with your permission. You can ask Juniper to trace the m
 
 [Check my refund](https://due-refund-check.vercel.app/) · [Explore demo](https://due-refund-check.vercel.app/demo.html) · [Juniper Supply](https://due-juniper-shop.vercel.app) · [Ledger Bay](https://due-ledger-bay.vercel.app).
 
+## Connect a merchant order to a statement
+
+[Juniper merchant workspace](https://due-juniper-shop.vercel.app/merchant.html) · [DUE connected refunds](https://due-refund-check.vercel.app/connected.html) · [Ledger Bay statement review](https://due-ledger-bay.vercel.app/connect/index.html)
+
+1. In Juniper, create a workspace and save the private merchant key. Anyone with this key can manage the workspace. There’s no password recovery. Sign in again with the key after a reload.
+2. Enter an INR order or import the [CSV template](apps/store/orders-template.csv). Approval records a refund promise. It cannot initiate a transfer. Send the private link only to the intended customer. Anyone with the link can read that order, submit one request and read replies until the merchant replaces or revokes the link.
+3. The customer opens the link in DUE and approves the Juniper lookup. DUE uses the Open Agentic Web action bridge with fixed tools on each partner origin. This flow doesn’t send private details to a language model. Confirm the merchant independently. Anyone can create a workspace and enter a store name.
+4. Open Ledger Bay from DUE. The window receives the merchant name, refund reference, promised amount and two dates. Review up to five statements for one account within three minutes. Select the matching settled credits and approve sharing their dates and amounts. The files and transaction descriptions stay in Ledger Bay. If you open Ledger Bay on its own, you can explore statements without sharing them.
+5. DUE compares your selections with the approved amount. For a gap, review the evidence and confirm submission in Juniper. The merchant can refresh orders, review the selected credits and reply. Reopen the private link and refresh the order to see the response. Checking another statement updates your comparison. It doesn’t overwrite an existing ticket.
+
+This beta relies on user-entered records. It does not verify merchant identity, settlement or ownership of an account. Keep customer names, banking credentials and full card numbers out of order fields and replies. Juniper stores order data, submitted credit dates and amounts, and replies in PostgreSQL until the merchant deletes the order or workspace. Revocation stops future lookups but cannot recall previously shared records. Use the standalone checker below for stores without a Juniper link.
+
 ## Check your own refund
 
 Choose [Check my refund](https://due-refund-check.vercel.app/) to compare a refund message with an INR statement. Paste the message or choose a .txt, .eml, PDF, PNG, JPG or WebP file. Review the merchant, refund reference, amount and due date. You can enter these yourself.
@@ -57,6 +69,8 @@ Keep all three sites in the same browser profile and allow popups. Locally, supp
 To repeat the demo, reset the case on Juniper Supply and remove the sample credit on Ledger Bay. The other six sample cases cover a refund not yet due, a full refund, pending credit, a cancellation fee, conflicting credit data and an unavailable ledger. DUE does not calculate a shortfall from incomplete or inconsistent records.
 
 ## Run locally
+
+Use Node 22.13+ with built-in SQLite. The connected merchant service listens on 127.0.0.1:4314 and stores local records under `work/`. Only the hosted Juniper project needs `DATABASE_URL` for connected refunds. Use `node tests/connected.cjs` locally or add `--live` for an isolated synthetic workspace on the deployed sites. The test deletes its workspace afterwards.
 
 Install Node 22+, Python 3 and Chrome. Run `npm ci`, then start everything with one command:
 

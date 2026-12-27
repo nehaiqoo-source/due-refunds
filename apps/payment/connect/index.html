@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; img-src data:">
+<title>Ledger Bay | Statement review</title>
+<link rel="stylesheet" href="/shared/theme.css"><link rel="stylesheet" href="/shared/connected.css">
+</head><body>
+<header><b>Ledger Bay</b><button id="clearFiles" class="secondary">Clear statements</button></header>
+<small>ON THIS DEVICE · INR</small>
+<h1>Review <em>credits.</em></h1>
+<p id="request">Check your statements here. To share selected credits, start from a private DUE order link.</p>
+<section>
+<h2>Add statements</h2>
+<p>Use up to five CSVs or text PDFs from one account, up to 10 MB each. Password-protected PDFs are supported. Check the original dates and amounts. The reader can miss entries.</p>
+<input id="files" type="file" multiple accept=".csv,.pdf" aria-label="Statements" disabled>
+<p id="status" role="status"></p>
+<div id="history"></div>
+</section>
+<section id="review" hidden>
+<h2>Credit history</h2>
+<p id="stats"></p>
+<label>Filter by narration or date<input id="filter" autocomplete="off" placeholder="Search credits"></label>
+<p>Only select credits for this refund. Identical dates, amounts and descriptions are grouped to avoid double counting. If separate payments look identical, check with the bank first.</p>
+<div id="rows"></div>
+<p class="amount" id="subtotal"></p>
+<pre id="chosen"></pre>
+<div id="outgoing" hidden>
+<label class="check"><input id="none" type="checkbox">I checked the original statements and found no matching credit.</label>
+<label class="check"><input id="agree" type="checkbox">I checked the statement period and want to share just the selected dates and amounts with DUE.</label>
+<button id="share" disabled>Share with DUE</button>
+<p role="status" id="warning"></p>
+</div>
+</section>
+<button class="secondary" id="cancel" hidden>Decline and close</button>
+<dialog id="pdfAccess" aria-labelledby="accessTitle" aria-describedby="accessNote">
+<small>ON THIS DEVICE</small>
+<h2 id="accessTitle">Unlock PDF</h2>
+<p id="accessNote">Use the password that opens this PDF. DUE won’t save it or send it to a server.</p>
+<label>PDF password<input type="password" autocomplete="off" spellcheck="false" autocapitalize="none" autofocus></label>
+<p role="alert"></p>
+<button type="button" id="unlock">Unlock PDF</button>
+<button type="button" id="dismiss" class="quiet">Cancel</button>
+</dialog>
+<script src="/mime/csv.js"></script><script type="module" src="./actions.js"></script></body></html>

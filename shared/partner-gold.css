@@ -142,3 +142,5 @@ h1,#total{letter-spacing:-.051em;word-spacing:.04em}
 .agent-io div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:10px;padding-top:9px}
 #lookup-value{color:var(--mint)}
 @media(max-width:740px){.agent-card{grid-template-columns:1fr;gap:18px}.agent-io{padding:13px}.agent-io code{display:block;float:none}}
+.brand .v4{font:600 14px/1.4 -apple-system,sans-serif;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:1100px){.brand{flex-wrap:wrap}.brand .v4{width:100%;padding:4px 0}}

@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const options = {cwd: root, stdio: 'inherit'};
 const children = new Set([
+  spawn(process.execPath, ['scripts/connected-local.mjs'], options),
   spawn('python3', ['start.py'], options),
   spawn(process.execPath, ['scripts/local-router.mjs'], options)
 ]);

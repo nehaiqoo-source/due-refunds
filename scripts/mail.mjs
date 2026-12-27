@@ -17,3 +17,13 @@ for(const [path,name] of [
   ['tesseract.js-core/tesseract-core-lstm.wasm.js','ocr-core.js'],
   ['@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz','eng.traineddata.gz']
 ])cpSync(new URL('../node_modules/'+path,import.meta.url),new URL(name,dir));
+// Keep one source for the statement reader and the locally hosted browser libraries.
+for(const site of ['store','payment']){
+  const base=new URL('../apps/'+site+'/',import.meta.url);
+  for(const file of site==='payment'?['csv.js','csv-license.txt','pdf.js','pdf.worker.js','pdf-license.txt']:['csv.js','csv-license.txt']){
+    cpSync(new URL(file,dir),new URL('mime/'+file,base));
+  }
+  for(const file of site==='payment'?['files.js','statement.js','pdf-access.js']:['statement.js']){
+    cpSync(new URL('../apps/shopper/'+file,import.meta.url),new URL('reader/'+file,base));
+  }
+}

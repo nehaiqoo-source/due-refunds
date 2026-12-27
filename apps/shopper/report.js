@@ -72,7 +72,7 @@ export async function makeReport(data){
   for(const entry of data.credits){
     if(y>746){start();credits()}
     text(entry.date,42,y);
-    text((entry.page?'Page '+entry.page+' / line ':'Row ')+entry.line,229,y);
+    text((data.connected?'Selection ':entry.page?'Page '+entry.page+' / line ':'Row ')+entry.line,229,y);
     text(amount(entry.amountPaise),401,y,11,bold);
     y+=22;
   }

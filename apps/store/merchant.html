@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Juniper Supply | Merchant workspace</title>
+<link rel="stylesheet" href="/shared/theme.css"><link rel="stylesheet" href="/shared/connected.css">
+</head><body><header><b>Juniper Supply</b><a href="/">Sample store</a><button id="logout" hidden class="secondary">Sign out</button></header>
+<main>
+<small>MERCHANT WORKSPACE · BETA</small>
+<h1>Manage <em>refunds.</em></h1>
+<div id="auth">
+<p>Use your own orders. Juniper stores refund records and customer requests until you delete them. Leave out customer names, addresses and payment details.</p>
+<section><h2>Open your workspace</h2>
+<p>Your private merchant key is the only way back in. Keep it in a password manager. Anyone with it can manage all your orders.</p>
+<label>Merchant key<input type="password" id="secret" autocomplete="off"></label>
+<button id="login" disabled>Sign in</button><button id="create" disabled class="secondary">Create workspace</button></section></div>
+<div id="vault" hidden><section><h2>Save your merchant key</h2><p>This key appears once. Never send it to customers. There’s no password reset.</p>
+<input readonly id="newKey" aria-label="New merchant key"><button id="saved">I saved my key</button></section></div>
+<p id="feedback" role="status"></p>
+<div id="workspace" hidden>
+<div class="bar"><strong id="counts"></strong><button class="secondary" id="reload">Refresh orders</button></div>
+<details id="entry" open><summary>Add an order</summary>
+<p>Enter the original payment and the refund you intend to approve. Approval records a promise. It won’t transfer money.</p>
+<form id="add" autocomplete="off"><div class="grid">
+<label>Store name<input name="merchant" required maxlength="70"></label>
+<label>Order ID<input name="order" required maxlength="64"></label>
+<label>Purchase date<input name="purchased" type="date" required></label>
+<label>Paid (₹)<input name="paid" inputmode="decimal" required></label>
+<label>Refund reference<input name="reference" required maxlength="64></label>
+<label>Refund amount (₹)<input name="promised" inputmode="decimal" required></label>
+<label>Due date<input name="due" type="date" required></label></div>
+<button>Save draft</button></form>
+<details><summary>Import orders from CSV</summary>
+<p>Use the template headers, INR amounts and YYYY-MM-DD dates. Import up to 100 rows at once. Each order needs a unique ID.</p>
+<a href="/orders-template.csv" download>Download CSV template</a>
+<input type="file" id="csv" aria-label="Order CSV" accept=".csv">
+<button id="upload">Import as drafts</button></details></details>
+<section id="share" hidden><h2>Private customer link</h2><p>Anyone with this link can see this order, submit a request and read your response. Share privately. Replacing or revoking it disables the old link.</p>
+<input id="link" aria-label="Customer link" readonly><button id="copyLink">Copy link</button><button class="secondary" id="hideLink">Hide</button></section>
+<h2>Orders and requests</h2><div id="orders"></div>
+<button id="closeAccount" class="secondary danger">Delete workspace</button></div></main><section id="print" hidden></section>
+<script src="/mime/csv.js"></script><script type="module" src="/merchant.js"></script></body></html>
