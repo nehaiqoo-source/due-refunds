@@ -9,10 +9,13 @@
 <h1>Manage <em>refunds.</em></h1>
 <div id="auth">
 <p>Use your own orders. Juniper stores refund records and customer requests until you delete them. Leave out customer names, addresses and payment details.</p>
-<section><h2>Open your workspace</h2>
+<section id="register"><h2>Register as a merchant</h2>
+<p>Create a Juniper workspace to upload orders, share refund links with DUE customers and reply to their requests.</p>
 <p>Your private merchant key is the only way back in. Keep it in a password manager. Anyone with it can manage all your orders.</p>
+<button id="create" disabled>Create workspace</button></section>
+<section><h2>Already registered?</h2>
 <label>Merchant key<input type="password" id="secret" autocomplete="off"></label>
-<button id="login" disabled>Sign in</button><button id="create" disabled class="secondary">Create workspace</button></section></div>
+<button id="login" disabled class="secondary">Sign in</button></section></div>
 <div id="vault" hidden><section><h2>Save your merchant key</h2><p>This key appears once. Never send it to customers. There’s no password reset.</p>
 <input readonly id="newKey" aria-label="New merchant key"><button id="saved">I saved my key</button></section></div>
 <p id="feedback" role="status"></p>
