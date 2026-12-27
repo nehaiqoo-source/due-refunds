@@ -40,6 +40,10 @@ Select **Extract details**. A small naive Bayes classifier trained on English tr
 
 ## Try the demo
 
+On either partner site, select a sample case and choose **Check this case in DUE**. The preview shows what the partner can return. Opening the link selects the same order in DUE and waits for your permission.
+
+For R-104, Juniper returns the refund reference RF-82. DUE asks again before using that reference to request credits from Ledger Bay. Each result links back to its source. **Browser graph** shows the last eight characters of the read receipt ID. **Direct lookup** means the graph couldn’t verify a receipt and DUE used the fallback. The personal document checker stays separate from these calls.
+
 All records are fictional. Use sample questions only. DUE never connects to your bank or moves money.
 
 Keep all three sites in the same browser profile and allow popups. Locally, support cases are stored in a session-scoped SQLite database. Juniper stores hosted cases in Neon PostgreSQL. Configure DATABASE_URL on the store project. The owner session stays in the browser. Select **Copy review link** on the support desk to let a second browser read one ticket and mark it under review. Anyone with the link has this access until you reset the case. Ledger credits remain browser-specific.

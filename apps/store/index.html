@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <title>Juniper Supply · Sample store &amp; refund record</title>
-<link rel="stylesheet" href="/shared/partner-gold.css">
+<link rel="stylesheet" href="/shared/partner-gold.css?v=2">
 </head>
 <body class="juniper" id="top">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -31,6 +31,20 @@
     <div class="studio" aria-hidden="true"><div class="book"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2 4 14h6l-5 6h14l-5-6h6Z M12 20v3"/></svg><span>JUNIPER</span></div></div>
   </section>
 
+  <aside class="agent-card" hidden aria-label="Agent lookup preview">
+    <div><span class="overline">Merchant agent · Read only</span>
+      <h2>What Juniper can confirm</h2>
+      <p>DUE can ask for the refund promise by order ID. Only the payment record shows what arrived.</p>
+      <a id="compare" href="http://127.0.0.1:4310/demo.html">Check this case in DUE →</a>
+    </div>
+    <div class="agent-io">
+      <span>Lookup preview</span><code>read_promise</code>
+      <div><span>Order</span><b id="lookup-key"></b></div>
+      <div><span>Promised</span><b id="lookup-value"></b></div>
+      <div><span>Reference</span><b id="lookup-extra"></b></div>
+    </div>
+  </aside>
+
   <section id="orders" aria-labelledby="orders-title">
     <div class="section-head">
       <span class="index" aria-hidden="true">01</span>
@@ -50,7 +64,7 @@
       <div class="order-notes">
         <h3>Did the money arrive?</h3>
         <p>“Marked complete” means Juniper finished its part. Ledger Bay shows how much reached the card.</p>
-        <a href="http://127.0.0.1:4310/demo.html">Open the refund tracker in DUE ↗</a>
+        <a href="#desk">Go to support desk ↓</a>
       </div>
     </div>
   </section>
@@ -210,6 +224,11 @@ function show(r){
     note='Fictional policy: a '+format(r.deductionPaise)+' '+fee+' is deducted from the '+format(r.originalPaise)+' original, leaving a '+format(r.paise)+' refund.';
   }
   document.querySelector('#promise-value').textContent=format(r.paise);
+  document.querySelector('#lookup-key').textContent=r.order;
+  document.querySelector('#lookup-value').textContent=format(r.paise);
+  document.querySelector('#lookup-extra').textContent=r.refund;
+  document.querySelector('#compare').href+='?order='+encodeURIComponent(chosen.orderId)+'#panel';
+  document.querySelector('.agent-card').hidden=false;
   record.textContent=lines.join('\n');
   policyNote.textContent=note;
   policyNote.hidden=!note;

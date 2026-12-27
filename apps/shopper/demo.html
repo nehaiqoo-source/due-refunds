@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,"><title>DUE. | Refund tracker</title>
-<link rel="stylesheet" href="/shared/theme.css"><link rel="stylesheet" href="/due.css?v=5">
+<link rel="stylesheet" href="/shared/theme.css"><link rel="stylesheet" href="/due.css?v=6">
 </head><body>
 <header><a class="logo" href="./">DUE.</a>
 <nav><a href="/">Check my refund</a><button id="history">Activity</button><a href="#assistant">Ask Juniper</a></nav>
@@ -44,6 +44,7 @@
 <div><strong aria-hidden="true">D.</strong><b>DUE</b><span>Ready</span></div><i></i>
 <div><strong><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 8 12 3l10 5H2Zm3 3v7m5-7v7m4-7v7m5-7v7M3 21h18"/></svg></strong><b>Ledger Bay</b><span>Payment</span></div>
 <p role="status"></p></div>
+<div id="reads" aria-label="Agent read receipts" aria-live="polite"></div>
 <div class="content"><div><h2 id="label"></h2><p id="result" role="status"></p></div>
 <footer><button id="allow" disabled>Allow lookup</button><button id="deny" disabled class="quiet">Decline</button></footer></div>
 <div id="summary"></div><div id="case"></div></section>
@@ -76,5 +77,5 @@
 </form>
 </main>
 <dialog><button class="quiet" id="close" aria-label="Close activity">×</button><small>THIS SESSION</small><h2>Activity</h2><ol id="events"></ol></dialog>
-<script type="module" src="/lookup.js?v=5"></script><script type="module" src="/shared/assistant.js?v=2"></script>
+<script type="module" src="/lookup.js?v=6"></script><script type="module" src="/shared/assistant.js?v=2"></script>
 </body></html>

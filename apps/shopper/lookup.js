@@ -30,7 +30,8 @@ for(const s of scenarios){
   option.value=s.id;option.textContent=s.orderId+' · '+s.name;
   pick.append(option);
 }
-let promise,current=scenarios[0],seq=0,scope,collection,promiseRecord;
+const requestedOrder=new URLSearchParams(location.search).get('order');
+let promise,current=scenarios.find(s=>s.orderId===requestedOrder)||scenarios[0],seq=0,scope,collection,promiseRecord;
 const actor='shopper';
 const calculation=r=>money(r.originalPaise)+' − '+money(r.deductionPaise)+' ('+r.deductionReason+') = '+money(r.paise);
 const observedAt=()=>new Date().toISOString();
@@ -59,6 +60,7 @@ function consentEvent(decision,request){
   }
 }
 function readEvent(request,outcome,record,amount){
+  showReceipt(request,outcome,amount,record);
   const origin=request.action==='read_promise'?store:ledger;
   route(request.action,outcome==='succeeded'?'Checked':'Failed',
     (request.order?'Juniper Supply':'Ledger Bay')+' → DUE · '+(request.order||request.refund)+' · '+outcome+' · '+readMode,amount);
@@ -71,14 +73,34 @@ function readEvent(request,outcome,record,amount){
     // Keep the tested UI flow even if an event cannot be recorded.
   }
 }
-let readMode;
+const receipts=document.querySelector('#reads');
+let readMode,receiptId;
+function showReceipt(request,outcome,amount,record){
+  const first=request.action==='read_promise';
+  const line=document.createElement('div');
+  const source=document.createElement('a');
+  source.href=first?store+'/?order='+encodeURIComponent(request.order):ledger+'/?refund='+encodeURIComponent(request.refund);
+  source.target='_blank';
+  source.rel='noopener';
+  source.textContent=(first?'Juniper Supply':'Ledger Bay')+' ↗';
+  const detail=document.createElement('span');
+  detail.textContent=request.action+' · '+(request.order||request.refund);
+  const value=document.createElement('b');
+  value.textContent=outcome==='succeeded'?amount+(first?' promised · '+record.refund:' settled'):'Unavailable';
+  const mode=document.createElement('span');
+  mode.textContent=readMode+(receiptId?' · '+String(receiptId).slice(-8):'');
+  line.append(source,detail,value,mode);
+  receipts.append(line);
+}
 async function approvedRead(origin,brand,action,args,token){
+  receiptId=null;
   readMode='Browser graph';
   route(action,"Requesting" ,"DUE → "+brand+" · "+(args.order||args.refund));
   const id=args.order||args.refund;
   const question=action==='read_promise'?'What refund was promised for '+id+'?':'Check credits for '+id;
   try{
     const outcome=await graphRead({origin,action,args,question});
+    if(token===seq)receiptId=outcome.observations[0].receipt.requestId;
     if(token===seq) activity('Browser graph read succeeded',undefined,{observedAt:observedAt(),detail:brand+' · '+id+' · '+outcome.observations[0].receipt.requestId});
     return outcome.record;
   }catch{
@@ -118,6 +140,7 @@ function show(title,detail,next='Start over',decline=''){
   allow.disabled=false;
 }
 function start(){
+  receipts.replaceChildren();
   resetRoute();
   seq++;
   clearCase();

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <title>Ledger Bay · Sample refund statement</title>
-<link rel="stylesheet" href="/shared/partner-gold.css">
+<link rel="stylesheet" href="/shared/partner-gold.css?v=2">
 </head>
 <body class="ledger" id="top">
 <a class="skip-link" href="#main">Skip to statement</a>
@@ -44,6 +44,20 @@
     </div>
     <p class="statement-note">Only settled credits count toward your total. Pending credits appear separately.</p>
   </section>
+
+  <aside class="agent-card" hidden aria-label="Agent lookup preview">
+    <div><span class="overline">Payment agent · Read only</span>
+      <h2>What Ledger Bay can confirm</h2>
+      <p>DUE can request matching credits with the refund reference. Pending amounts stay separate.</p>
+      <a id="compare" href="http://127.0.0.1:4310/demo.html">Check this case in DUE →</a>
+    </div>
+    <div class="agent-io">
+      <span>Lookup preview</span><code>read_credits</code>
+      <div><span>Reference</span><b id="lookup-key"></b></div>
+      <div><span>Settled</span><b id="lookup-value"></b></div>
+      <div><span>Pending</span><b id="lookup-extra"></b></div>
+    </div>
+  </aside>
 
   <section id="credits" aria-labelledby="credits-title">
     <div class="section-head">
@@ -122,6 +136,11 @@ if(chosen){
 }
 function render(data){
   const t=totals(data);
+  document.querySelector('#lookup-key').textContent=data.refund;
+  document.querySelector('#lookup-value').textContent=money(t.settled);
+  document.querySelector('#lookup-extra').textContent=money(t.pending);
+  document.querySelector('#compare').href+='?order='+encodeURIComponent(chosen.orderId)+'#panel';
+  document.querySelector('.agent-card').hidden=false;
   total.textContent=money(t.settled)+' settled';
   document.querySelector('#digits').textContent='••••  '+data.destination.slice(-4);
   meta.textContent=[data.refund,data.destination,data.asOf,money(t.pending)+' pending'].join(' · ');
