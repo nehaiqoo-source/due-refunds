@@ -1,14 +1,41 @@
-# DUE.
+# DUE
 
-Juniper Supply says it refunded ₹4,999. Only ₹3,499 reached the card. Where’s the other ₹1,500?
+**Did the whole refund reach your account?**
 
-DUE checks both records with your permission. You can ask Juniper to trace the missing amount, then check Ledger Bay again to see whether the rest arrived. The demo uses fictional orders and credits.
+A store promises ₹4,999. Your statement shows a credit for exactly that amount, but it’s a personal transfer. The credit carrying the store’s reference is only ₹3,499. DUE helps you spot the ₹1,500 gap and ask the store to trace it without sharing your entire statement.
 
-[Check my refund](https://due-refund-check.vercel.app/) · [Explore demo](https://due-refund-check.vercel.app/demo.html) · [Juniper Supply](https://due-juniper-shop.vercel.app) · [Ledger Bay](https://due-ledger-bay.vercel.app).
+[Try the sample case](https://due-refund-check.vercel.app/demo.html) · [Check your own documents](https://due-refund-check.vercel.app/) · [Register a merchant](https://due-juniper-shop.vercel.app/merchant.html#register)
 
-## Connect a merchant order to a statement
+![DUE compares a ₹4,999 promise from Juniper Supply with a ₹3,499 credit from Ledger Bay](showcase/01-network.png)
 
-[Juniper merchant workspace](https://due-juniper-shop.vercel.app/merchant.html) · [DUE connected refunds](https://due-refund-check.vercel.app/connected.html) · [Ledger Bay statement review](https://due-ledger-bay.vercel.app/connect/index.html)
+## Try it in a minute
+
+Open the [interactive demo](https://due-refund-check.vercel.app/demo.html) in Chrome and allow popups. Leave **R-104** selected. Approve the Juniper lookup, then the Ledger Bay lookup. Look for **₹1,500 missing**. Open **Activity** to see what each site returned. You don’t need a bank account, API key or personal files.
+
+For a harder case, choose **R-109**. When the credit records disagree, DUE shows **Payment not verified** instead of guessing how much is missing.
+
+## What runs where
+
+| Site | Job | Public files |
+| --- | --- | --- |
+| [DUE](https://due-refund-check.vercel.app/) | Checks a refund and shows the evidence behind the balance | [Manifest](https://due-refund-check.vercel.app/agent-manifest.json) · [Network](https://due-refund-check.vercel.app/due.network.json) |
+| [Juniper Supply](https://due-juniper-shop.vercel.app/merchant.html) | Records a merchant’s promise and handles support requests | [Manifest](https://due-juniper-shop.vercel.app/agent-manifest.json) · [Network](https://due-juniper-shop.vercel.app/juniper.network.json) |
+| [Ledger Bay](https://due-ledger-bay.vercel.app/connect/index.html) | Reads statements locally and returns the credits a shopper approves | [Manifest](https://due-ledger-bay.vercel.app/agent-manifest.json) · [Network](https://due-ledger-bay.vercel.app/ledger.network.json) |
+
+The sample tracker runs a graph in the [browser runtime](https://due-refund-check.vercel.app/runtime/index.js). Its read actions are documented in [DUE Connect](DUE-CONNECT.md). The connected invoice workflow uses the same runtime’s [action bridge](https://due-refund-check.vercel.app/runtime/action-transport.js) across three origins.
+
+1. [DUE](apps/shopper/connected.js) calls `read_order` with a private access key and checks the returned order against the invoice.
+2. [Ledger Bay](apps/payment/connect/actions.js) receives the merchant, reference, promised amount and dates through `review_credits`. It returns the reference and selected dates and amounts. The statement and its password stay in Ledger Bay.
+3. [Juniper](apps/store/connect/actions.js) previews the evidence for `submit_request`. Only confirmation saves a request. A reply changes the ticket status. The shopper must recheck the credits to change the balance.
+
+## Reproduce the connected case
+
+Use the [sample order](apps/store/orders-template.csv) with the [first statement](showcase/2-Ledger.csv) and [updated statement](showcase/3-Ledger-updated.csv). Download the raw CSV files. These fictional records use order **JS-5101**. The sample tracker above uses a separate fixture.
+
+| Find the right credit | Verify the second payment |
+| --- | --- |
+| ![The smaller credit matches the refund reference](showcase/04-credits.png) | ![Two selected credits equal the promised amount](showcase/08-match.png) |
+| Select the ₹3,499 Juniper credit. Leave the personal transfer unchecked. | Reopen Ledger Bay with only the updated file. Select ₹3,499 and ₹1,500. |
 
 1. In Juniper, create a workspace and save the private merchant key. Anyone with this key can manage the workspace. There’s no password recovery. Sign in again with the key after a reload.
 2. Enter an INR order or import the [CSV template](apps/store/orders-template.csv). Approval records a refund promise. It cannot initiate a transfer. Send the private link only to the intended customer. Anyone with the link can read that order, submit one request and read replies until the merchant replaces or revokes the link.
@@ -57,7 +84,7 @@ On either partner site, select a sample case and choose **Check this case in DUE
 
 For R-104, Juniper returns the refund reference RF-82. DUE asks again before using that reference to request credits from Ledger Bay. Each result links back to its source. **Browser graph** shows the last eight characters of the read receipt ID. **Direct lookup** means the graph couldn’t verify a receipt and DUE used the fallback. The personal document checker stays separate from these calls.
 
-All records are fictional. Use sample questions only. DUE never connects to your bank or moves money.
+All records in Explore demo are fictional. Use sample questions only. DUE never connects to your bank or moves money.
 
 Keep all three sites in the same browser profile and allow popups. Locally, support cases are stored in a session-scoped SQLite database. Juniper stores hosted cases in Neon PostgreSQL. Configure DATABASE_URL on the store project. The owner session stays in the browser. Select **Copy review link** on the support desk to let a second browser read one ticket and mark it under review. Anyone with the link has this access until you reset the case. Ledger credits remain browser-specific.
 
@@ -73,13 +100,13 @@ To repeat the demo, reset the case on Juniper Supply and remove the sample credi
 
 Use Node 22.13+ with built-in SQLite. The connected merchant service listens on 127.0.0.1:4314 and stores local records under `work/`. Only the hosted Juniper project needs `DATABASE_URL` for connected refunds. Use `node tests/connected.cjs` locally or add `--live` for an isolated synthetic workspace on the deployed sites. The test deletes its workspace afterwards.
 
-Install Node 22+, Python 3 and Chrome. Run `npm ci`, then start everything with one command:
+Install Node 22.13+, Python 3 and Chrome. Run `npm ci`, then start everything with one command:
 
 ```sh
 npm start
 ```
 
-`npm start` serves the three local sites (`4310`–`4312`) with Python and starts the local MiniLM classifier router on `http://127.0.0.1:4313/v1`, which accepts only `http://127.0.0.1:4310`, `:4311` and `:4312`. Stop both with `Ctrl+C`; if either process fails, the other is stopped and the command exits nonzero. To run only the router, use `npm run start:router`. Ollama with `qwen2.5:1.5b` is optional and only needed for the "Suggest wording with local AI" feature. You can compare records without a model.
+`npm start` serves the three local sites (`4310`–`4312`) with Python and starts the local MiniLM classifier router on `http://127.0.0.1:4313/v1`, which accepts only `http://127.0.0.1:4310`, `:4311` and `:4312`. Stop the services with `Ctrl+C`; if a process fails, the others stop and the command exits nonzero. To run only the router, use `npm run start:router`. Ollama with `qwen2.5:1.5b` is optional and only needed for the "Suggest wording with local AI" feature. You can compare records without a model.
 
 Open the [tracker](http://127.0.0.1:4310), [store](http://127.0.0.1:4311) or [ledger](http://127.0.0.1:4312).
 
