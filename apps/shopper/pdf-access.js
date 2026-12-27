@@ -32,7 +32,7 @@ function ask(label,retry,signal){
 
 export class UnlockCancelled extends Error {}
 export async function openPdf(file,label,signal){
-  const pdf=await import('./mime/pdf.js');
+  const pdf=await import('/mime/pdf.js');
   pdf.GlobalWorkerOptions.workerSrc='/mime/pdf.worker.js';
   const data=new Uint8Array(await file.arrayBuffer());
   signal.throwIfAborted();
